@@ -39,6 +39,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<string, \SprykerEco\Service\PunchoutGateway\Dependency\Plugin\PunchoutFieldMapperPluginInterface>
      */
     protected function getFieldMapperPlugins(): array
