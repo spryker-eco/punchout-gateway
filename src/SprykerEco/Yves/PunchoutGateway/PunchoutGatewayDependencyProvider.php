@@ -118,6 +118,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\SprykerEco\Yves\PunchoutGateway\Dependency\Plugin\PunchoutSecurityHeaderExpanderPluginInterface>
      */
     protected function getPunchoutSecurityHeaderExpanderPlugins(): array
@@ -137,6 +139,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\SprykerEco\Yves\PunchoutGateway\Plugin\Form\PunchoutFormHandlerPluginInterface>
      */
     protected function getPunchoutFormHandlerPlugins(): array

@@ -166,6 +166,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\SprykerEco\Zed\PunchoutGateway\Dependency\Plugin\PunchoutSessionInQuoteExpanderPluginInterface>
      */
     protected function getPunchoutSessionInQuoteExpanderPlugins(): array
@@ -174,6 +176,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<string, string>
      */
     protected function getPunchoutProcessorPlugins(): array
