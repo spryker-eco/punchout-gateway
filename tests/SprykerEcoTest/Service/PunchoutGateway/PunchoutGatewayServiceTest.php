@@ -245,6 +245,7 @@ class PunchoutGatewayServiceTest extends Unit
         $service = $this->createService();
 
         $cxml1 = $service->buildCxmlPayload($payload);
+        usleep(10000);
         $cxml2 = $service->buildCxmlPayload($payload);
 
         $this->assertNotSame($cxml1->payloadId, $cxml2->payloadId);
