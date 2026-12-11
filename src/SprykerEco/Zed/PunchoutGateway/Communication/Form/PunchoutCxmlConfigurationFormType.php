@@ -103,7 +103,10 @@ class PunchoutCxmlConfigurationFormType extends AbstractType
         $options = [
             'label' => 'Sender Identity',
             'required' => $isCxml || !$isCreate,
-            'attr' => ['placeholder' => 'e.g. MyCompanyDomain'],
+            'attr' => [
+                'placeholder' => 'e.g. MyCompanyDomain',
+                'autocomplete' => 'off',
+            ],
         ];
 
         if ($isCxml || !$isCreate) {
