@@ -33,8 +33,8 @@ features:
                             - global
                             - store
                 - key: session
-                  name: cXML Session
-                  description: cXML session security and validity settings.
+                  name: PunchOut Session
+                  description: Security and validity settings of the PunchOut session token for cXML and OCI.
                   enabled: true
                   order: 1
                   scopes:
@@ -43,7 +43,7 @@ features:
                   settings:
                       - key: start_url_validity_in_seconds
                         name: Session Start URL Validity (seconds)
-                        description: How long (in seconds) a cXML session start URL remains valid after generation.
+                        description: How long (in seconds) the session token of a cXML or OCI session of a Yves connection stays valid after generation. Storefront API connections do not use this value.
                         type: integer
                         default_value: 600
                         enabled: true
@@ -64,7 +64,7 @@ features:
                                   value: 0
                       - key: token_length
                         name: Session Token Length
-                        description: Length (in characters) of the randomly generated cXML session token.
+                        description: Length (in characters) of the randomly generated cXML and OCI session token.
                         type: integer
                         default_value: 32
                         enabled: true

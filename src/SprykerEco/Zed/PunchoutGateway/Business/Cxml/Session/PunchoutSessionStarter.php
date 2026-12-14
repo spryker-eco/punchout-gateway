@@ -46,7 +46,13 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
         if ($punchoutSessionTransfer === null) {
             $this->punchoutLogger->logGenericErrorMessage(
                 SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
-                ['token' => $sessionStartRequestTransfer->getSessionToken()],
+                [
+                    'tokenPrefix' => mb_substr(
+                        $sessionStartRequestTransfer->getSessionTokenOrFail(),
+                        0,
+                        SharedPunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH,
+                    ),
+                ],
             );
 
             return $this->createErrorResponse(static::ERROR_SESSION_INVALID);

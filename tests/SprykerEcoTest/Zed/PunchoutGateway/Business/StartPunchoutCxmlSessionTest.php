@@ -16,6 +16,8 @@ use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
+use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultCxmlProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\PunchoutGatewayBusinessTester;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
@@ -48,6 +50,28 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         $this->assertFalse($responseTransfer->getIsSuccess());
         $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+    }
+
+    public function testStartCxmlSessionWithUnknownTokenLogsOnlyTheTokenPrefix(): void
+    {
+        // Arrange
+        $sessionToken = sprintf('abcdef_unknown_token_%s', uniqid());
+        $punchoutLoggerMock = $this->createMock(PunchoutLoggerInterface::class);
+        $punchoutLoggerMock->expects($this->once())
+            ->method('logGenericErrorMessage')
+            ->with(
+                SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
+                ['tokenPrefix' => 'abcdef'],
+            );
+        $this->tester->mockFactoryMethod('getPunchoutLogger', $punchoutLoggerMock);
+
+        // Act
+        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession(
+            $this->buildSessionStartRequest($sessionToken),
+        );
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
     }
 
     public function testStartCxmlSessionWithExpiredSessionReturnsError(): void
