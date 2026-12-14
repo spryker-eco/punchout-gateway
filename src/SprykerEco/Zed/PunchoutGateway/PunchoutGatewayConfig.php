@@ -68,13 +68,52 @@ class PunchoutGatewayConfig extends AbstractBundleConfig
 
     /**
      * @api
+     *
+     * @deprecated Use {@link \SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig::getSessionTokenValidityInSeconds()} instead.
      */
     public function getCxmlSessionStartUrlValidityInSeconds(): int
+    {
+        return $this->getSessionTokenValidityInSeconds();
+    }
+
+    /**
+     * Specification:
+     * - Returns the validity in seconds of the session token for cXML and OCI sessions of a Yves connection.
+     *
+     * @api
+     */
+    public function getSessionTokenValidityInSeconds(): int
     {
         return (int)$this->getModuleConfig(
             PunchoutGatewayPunchoutGatewayConfig::CONFIGURATION_KEY_CXML_SESSION_START_URL_VALIDITY_IN_SECONDS,
             10 * 60,
         );
+    }
+
+    /**
+     * Specification:
+     * - Returns the validity in seconds of the session token for cXML and OCI sessions of a Storefront API connection.
+     * - The Back Office session token validity does not apply to Storefront API connections.
+     *
+     * @api
+     */
+    public function getStorefrontApiSessionTokenValidityInSeconds(): int
+    {
+        return 60;
+    }
+
+    /**
+     * Specification:
+     * - Returns the validity of the access token that the `punchout_session` grant issues.
+     * - The value is an ISO 8601 interval for `DateInterval`.
+     * - The grant issues no refresh token, so the PunchOut session ends when the access token expires.
+     * - Set the value to the average PunchOut session length of the buyers.
+     *
+     * @api
+     */
+    public function getStorefrontApiCustomerTokenTtl(): string
+    {
+        return 'PT1H';
     }
 
     /**
@@ -87,8 +126,21 @@ class PunchoutGatewayConfig extends AbstractBundleConfig
 
     /**
      * @api
+     *
+     * @deprecated Use {@link \SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig::getSessionTokenLength()} instead.
      */
     public function getCxmlSessionTokenLength(): int
+    {
+        return $this->getSessionTokenLength();
+    }
+
+    /**
+     * Specification:
+     * - Returns the number of characters of the session token for cXML and OCI sessions.
+     *
+     * @api
+     */
+    public function getSessionTokenLength(): int
     {
         return (int)$this->getModuleConfig(
             PunchoutGatewayPunchoutGatewayConfig::CONFIGURATION_KEY_CXML_SESSION_TOKEN_LENGTH,
