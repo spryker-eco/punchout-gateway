@@ -64,7 +64,7 @@ features:
                                   value: 0
                       - key: token_length
                         name: Session Token Length
-                        description: Number of random bytes of the cXML and OCI session token. The token has two hexadecimal characters for each byte.
+                        description: Length (in characters) of the randomly generated cXML and OCI session token.
                         type: integer
                         default_value: 32
                         enabled: true
@@ -76,10 +76,10 @@ features:
                             - store
                         constraints:
                             - type: 'Symfony\Component\Validator\Constraints\LessThanOrEqual'
-                              message: 'Token cannot be longer than 127 bytes.'
+                              message: 'Token cannot be longer than 128 symbols.'
                               options:
-                                  value: 127
+                                  value: 128
                             - type: 'Symfony\Component\Validator\Constraints\GreaterThanOrEqual'
-                              message: 'Token cannot be shorter than 16 bytes.'
+                              message: 'Token cannot be shorter than 16 symbols.'
                               options:
                                   value: 16

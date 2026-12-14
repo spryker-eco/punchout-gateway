@@ -136,8 +136,7 @@ class PunchoutGatewayConfig extends AbstractBundleConfig
 
     /**
      * Specification:
-     * - Returns the number of random bytes of the session token for cXML and OCI sessions.
-     * - The token has two hexadecimal characters for each byte.
+     * - Returns the number of characters of the session token for cXML and OCI sessions.
      *
      * @api
      */
