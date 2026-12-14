@@ -13,6 +13,7 @@ use CXml\Model\CXml;
 use CXml\Model\Response\PunchOutSetupResponse;
 use CXml\Model\Status;
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
+use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 
 interface PunchoutGatewayServiceInterface
@@ -107,4 +108,28 @@ interface PunchoutGatewayServiceInterface
      * @api
      */
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+
+    /**
+     * Specification:
+     * - Selects the protocol by `QuoteTransfer.punchoutSession.punchoutData` (`cxmlSetupRequest` or `ociLoginRequest`).
+     * - For `cxml`: returns `actionUrl` = `QuoteTransfer.punchoutSession.browserFormPostUrl` and the `cxml-urlencoded` field with the cXML `PunchOutOrderMessage`.
+     * - For `cxml`: returns `null` when `browserFormPostUrl` is empty or the `PunchOutOrderMessage` is empty.
+     * - For `oci`: returns `actionUrl` = `HOOK_URL` and the mapped OCI fields.
+     * - For `oci`: sets `formTarget` from the OCI login field `~TARGET`.
+     * - Returns `null` when the quote has no PunchOut session or the protocol is not supported.
+     * - Project Yves form handler plugins (`PunchoutFormHandlerPluginInterface`) do not apply to this method.
+     *
+     * @api
+     */
+    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+
+    /**
+     * Specification:
+     * - Builds the cXML `PunchOutSetupResponse` document from the transfer.
+     * - Builds a success document with `StartPage` = `PunchoutSetupResponseTransfer.startPageUrl` when `PunchoutSetupResponseTransfer.isSuccess` is `true`.
+     * - Builds a status document with `statusCode`, `statusText` and `errorMessage` when `PunchoutSetupResponseTransfer.isSuccess` is not `true`.
+     *
+     * @api
+     */
+    public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchoutSetupResponseTransfer): string;
 }
