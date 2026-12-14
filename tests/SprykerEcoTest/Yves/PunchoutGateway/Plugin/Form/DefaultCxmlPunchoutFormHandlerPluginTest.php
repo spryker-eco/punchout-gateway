@@ -15,6 +15,10 @@ use Generated\Shared\Transfer\PunchoutFormDataTransfer;
 use Generated\Shared\Transfer\PunchoutSessionDataTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
+use SprykerEco\Service\PunchoutGateway\Mapper\CxmlPunchoutOrderMessageMapperInterface;
+use SprykerEco\Service\PunchoutGateway\Mapper\OciFormDataMapperInterface;
+use SprykerEco\Service\PunchoutGateway\PunchoutGatewayService;
+use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceFactory;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Yves\PunchoutGateway\Plugin\Form\DefaultCxmlPunchoutFormHandlerPlugin;
 use SprykerEco\Yves\PunchoutGateway\PunchoutGatewayFactory;
@@ -50,8 +54,7 @@ class DefaultCxmlPunchoutFormHandlerPluginTest extends Unit
         // Arrange
         $quoteTransfer = $this->buildQuoteWithSession('https://buyer.example.com/post');
 
-        $serviceMock = $this->createMock(PunchoutGatewayServiceInterface::class);
-        $serviceMock->method('buildCxmlPunchoutOrderMessage')->willReturn('');
+        $serviceMock = $this->createServiceWithCxmlPayload('');
 
         $factoryMock = $this->createMock(PunchoutGatewayFactory::class);
         $factoryMock->method('getPunchoutGatewayService')->willReturn($serviceMock);
@@ -75,8 +78,7 @@ class DefaultCxmlPunchoutFormHandlerPluginTest extends Unit
         $cxmlPayload = '<cXML><Request/></cXML>';
         $quoteTransfer = $this->buildQuoteWithSession($actionUrl);
 
-        $serviceMock = $this->createMock(PunchoutGatewayServiceInterface::class);
-        $serviceMock->method('buildCxmlPunchoutOrderMessage')->willReturn($cxmlPayload);
+        $serviceMock = $this->createServiceWithCxmlPayload($cxmlPayload);
 
         $factoryMock = $this->getMockBuilder(PunchoutGatewayFactory::class)
             ->onlyMethods(['getPunchoutGatewayService'])
@@ -153,9 +155,31 @@ class DefaultCxmlPunchoutFormHandlerPluginTest extends Unit
     protected function buildQuoteWithSession(string $browserFormPostUrl): QuoteTransfer
     {
         $sessionTransfer = (new PunchoutSessionTransfer())
-            ->setBrowserFormPostUrl($browserFormPostUrl);
+            ->setBrowserFormPostUrl($browserFormPostUrl)
+            ->setPunchoutData(
+                (new PunchoutSessionDataTransfer())->setCxmlSetupRequest(new PunchoutCxmlSetupRequestTransfer()),
+            );
 
         return (new QuoteTransfer())
             ->setPunchoutSession($sessionTransfer);
+    }
+
+    protected function createServiceWithCxmlPayload(string $cxmlPayload): PunchoutGatewayServiceInterface
+    {
+        $cxmlPunchoutOrderMessageMapperMock = $this->createMock(CxmlPunchoutOrderMessageMapperInterface::class);
+        $cxmlPunchoutOrderMessageMapperMock->method('mapQuoteToCxml')->willReturn($cxmlPayload);
+
+        $factoryMock = $this->getMockBuilder(PunchoutGatewayServiceFactory::class)
+            ->onlyMethods(['createCxmlPunchoutOrderMessageMapper', 'createOciFormDataMapper'])
+            ->getMock();
+        $factoryMock->method('createCxmlPunchoutOrderMessageMapper')->willReturn($cxmlPunchoutOrderMessageMapperMock);
+        $factoryMock->method('createOciFormDataMapper')->willReturn($this->createMock(OciFormDataMapperInterface::class));
+
+        $service = $this->getMockBuilder(PunchoutGatewayService::class)
+            ->onlyMethods(['getFactory'])
+            ->getMock();
+        $service->method('getFactory')->willReturn($factoryMock);
+
+        return $service;
     }
 }
