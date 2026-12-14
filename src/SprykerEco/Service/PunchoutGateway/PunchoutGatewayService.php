@@ -13,6 +13,7 @@ use CXml\Model\CXml;
 use CXml\Model\Response\PunchOutSetupResponse;
 use CXml\Model\Status;
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
+use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Spryker\Service\Kernel\AbstractService;
 
@@ -25,26 +26,41 @@ use Spryker\Service\Kernel\AbstractService;
  */
 class PunchoutGatewayService extends AbstractService implements PunchoutGatewayServiceInterface
 {
+    /**
+     * {@inheritDoc}
+     */
     public function encodeCxml(CXml $cxml): string
     {
         return $this->getFactory()->createCxmlEncoder()->encodeCxml($cxml);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function decodeCxml(string $xml): CXml
     {
         return $this->getFactory()->createCxmlEncoder()->decodeCxml($xml);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function buildCxmlPayload(PunchOutSetupResponse $payload): CXml
     {
         return $this->getFactory()->createCxmlBuilder()->buildCxmlPayload($payload);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function buildCxmlStatus(Status $status): CXml
     {
         return $this->getFactory()->createCxmlBuilder()->buildCxmlStatus($status);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function buildCxmlPunchoutOrderMessage(QuoteTransfer $quoteTransfer): string
     {
         return $this->getFactory()
@@ -52,28 +68,59 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
             ->mapQuoteToCxml($quoteTransfer);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getSourceFieldSuggestions(): array
     {
         return $this->getFactory()->createFieldSuggestionCollector()->collect();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getSourceFieldSuggestionNames(): array
     {
         return array_keys($this->getFactory()->getFieldMapperPlugins());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getSupportedCxmlFields(): array
     {
         return $this->getFactory()->getConfig()->getSupportedCxmlFields();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function getSupportedOciFields(): array
     {
         return $this->getFactory()->getConfig()->getSupportedOciFields();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
         return $this->getFactory()->createOciFormDataMapper()->mapOciFormData($quoteTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
+    {
+        return $this->getFactory()->createPunchoutFormDataBuilder()->buildPunchoutFormData($quoteTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchoutSetupResponseTransfer): string
+    {
+        return $this->getFactory()->createCxmlSetupResponseBuilder()->buildCxmlSetupResponseXml($punchoutSetupResponseTransfer);
     }
 }
