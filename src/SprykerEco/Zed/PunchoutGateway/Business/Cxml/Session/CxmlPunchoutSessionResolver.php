@@ -32,8 +32,8 @@ class CxmlPunchoutSessionResolver implements CxmlPunchoutSessionResolverInterfac
         $punchoutSessionTransfer->setBuyerCookie($cxmlRequest->getBuyerCookie());
         $punchoutSessionTransfer->setBrowserFormPostUrl($cxmlRequest->getBrowserFormPostUrl());
         $punchoutSessionTransfer->setOperation($cxmlRequest->getOperation());
-        $punchoutSessionTransfer->setValidTo(date(static::TIMESTAMP_FORMAT, time() + $this->config->getCxmlSessionStartUrlValidityInSeconds()));
-        $punchoutSessionTransfer->setSessionToken(bin2hex(random_bytes(max(1, $this->config->getCxmlSessionTokenLength()))));
+        $punchoutSessionTransfer->setValidTo(date(static::TIMESTAMP_FORMAT, time() + $this->config->getSessionTokenValidityInSeconds()));
+        $punchoutSessionTransfer->setSessionToken(bin2hex(random_bytes(max(1, $this->config->getSessionTokenLength()))));
         $punchoutSessionTransfer->getPunchoutData()->setCxmlSetupRequest(clone $setupRequestTransfer->getCxmlSetupRequest());
         $punchoutSessionTransfer->getPunchoutData()->getCxmlSetupRequest()->setSenderSharedSecret();
 
