@@ -13,6 +13,7 @@ use CXml\Model\CXml;
 use CXml\Model\Response\PunchOutSetupResponse;
 use CXml\Model\Status;
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
+use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Spryker\Service\Kernel\AbstractService;
 
@@ -75,5 +76,15 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
         return $this->getFactory()->createOciFormDataMapper()->mapOciFormData($quoteTransfer);
+    }
+
+    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
+    {
+        return $this->getFactory()->createPunchoutFormDataBuilder()->buildPunchoutFormData($quoteTransfer);
+    }
+
+    public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchoutSetupResponseTransfer): string
+    {
+        return $this->getFactory()->createCxmlSetupResponseBuilder()->buildCxmlSetupResponseXml($punchoutSetupResponseTransfer);
     }
 }

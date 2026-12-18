@@ -5,16 +5,16 @@
 > - **Ticket**: [CC-41700](https://spryker.atlassian.net/browse/CC-41700)
 > - **PRD**: none. **Solution design**: [Punchout support in Storefront API](https://spryker.atlassian.net/wiki/spaces/CORE/pages/6524370950/Punchout+support+in+Storefront+API)
 > - **Implementation**: development plan, in build order. Tasks 1, 2 and 6 can start in parallel. Task 6 needs a core release before task 7.
->   1. Configuration and shared contracts: key constants (D16), session token methods (D15), Storefront API token settings (D4), YAML texts, transfer properties (2.6), Shared constants, no full token in logs. Depends on: none.
->   2. Service extraction: form data builder and cXML setup response builder move from Yves to the Service, Yves delegates. Depends on: none.
->   3. Connection channel, persistence and Back Office: `isApi`, `frontendStartUrl` (D2, D12, D18), form, table, view page, JS toggle, translations. Depends on: 1.
->   4. Protocol flows per channel (Zed): channel checks (D13), session token generator, OCI token, start URL resolver, start URL check after a custom processor plugin, Yves `isApiRequest = false`. Depends on: 1, 3.
->   5. Token exchange and `punchout_session` grant: atomic consumption (D6), context read and Client method (D14), grant without refresh token and with the PunchOut marker (D4, D19), 3 OAuth plugins (D5, D7). Depends on: 1, 4.
->   6. Core extension point for the company user switch: `CompanyUserAuthRestApiExtension`, `CompanyUserAuthRestApi`, `OauthCompanyUser` (D19). Separate PR and release. Depends on: none.
->   7. PunchOut company user switch: Glue expander plugin, Zed provider plugin, `PunchoutIdCompanyUserGrantType` (D19). Depends on: 5, 6.
->   8. Storefront API layer (Glue): resource files, controllers, processor, provider, cart attributes mapper plugin, error codes `4801`–`4803`. Depends on: 2, 4, 5.
->   9. Demo shop wiring, integration tests and CI: Pyz dependency providers, demo connections and pages, suite and module CI, group D tests, `api:contract:coverage` (D17). Depends on: 7, 8.
->   10. Packaging, documentation and release: `composer.json`, `dependency.json`, readme "Headless integration", `CHANGELOG.md` and release note (D16). Depends on: 1–9.
+>   1. [x] Configuration and shared contracts: key constants (D16), session token methods (D15), Storefront API token settings (D4), YAML texts, transfer properties (2.6), Shared constants, no full token in logs. Depends on: none.
+>   2. [ ] Service extraction: form data builder and cXML setup response builder move from Yves to the Service, Yves delegates. Depends on: none.
+>   3. [ ] Connection channel, persistence and Back Office: `isApi`, `frontendStartUrl` (D2, D12, D18), form, table, view page, JS toggle, translations. Depends on: 1.
+>   4. [ ] Protocol flows per channel (Zed): channel checks (D13), session token generator, OCI token, start URL resolver, start URL check after a custom processor plugin, Yves `isApiRequest = false`. Depends on: 1, 3.
+>   5. [ ] Token exchange and `punchout_session` grant: atomic consumption (D6), context read and Client method (D14), grant without refresh token and with the PunchOut marker (D4, D19), 3 OAuth plugins (D5, D7). Depends on: 1, 4.
+>   6. [ ] Core extension point for the company user switch: `CompanyUserAuthRestApiExtension`, `CompanyUserAuthRestApi`, `OauthCompanyUser` (D19). Separate PR and release. Depends on: none.
+>   7. [ ] PunchOut company user switch: Glue expander plugin, Zed provider plugin, `PunchoutIdCompanyUserGrantType` (D19). Depends on: 5, 6.
+>   8. [ ] Storefront API layer (Glue): resource files, controllers, processor, provider, cart attributes mapper plugin, error codes `4801`–`4803`. Depends on: 2, 4, 5.
+>   9. [ ] Demo shop wiring, integration tests and CI: Pyz dependency providers, demo connections and pages, suite and module CI, group D tests, `api:contract:coverage` (D17). Depends on: 7, 8.
+>   10. [ ] Packaging, documentation and release: `composer.json`, `dependency.json`, readme "Headless integration", `CHANGELOG.md` and release note (D16). Depends on: 1–9.
 > - **Feature docs**: `readme.md`, section "Headless integration" (planned)
 
 ## 1. Overview & Business Context
