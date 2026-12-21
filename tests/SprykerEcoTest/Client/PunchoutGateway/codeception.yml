@@ -1,0 +1,16 @@
+namespace: SprykerEcoTest\Client\PunchoutGateway
+paths:
+    tests: .
+    data: ../../../_data
+    support: _support
+    output: ../../../_output
+suites:
+    PunchoutGatewayClient:
+        path: PunchoutGatewayClient
+        actor: PunchoutGatewayClientTester
+        modules:
+            enabled:
+                - Asserts
+                - \SprykerTest\Shared\Testify\Helper\Environment
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper
+                - \SprykerTest\Shared\Testify\Helper\DependencyHelper

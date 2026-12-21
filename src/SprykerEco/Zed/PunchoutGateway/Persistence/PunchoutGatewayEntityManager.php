@@ -9,12 +9,14 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Zed\PunchoutGateway\Persistence;
 
+use DateTime;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutCredentialTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutConnection;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutCredential;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutSession;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Spryker\Zed\Kernel\Persistence\AbstractEntityManager;
 
 /**
@@ -144,6 +146,17 @@ class PunchoutGatewayEntityManager extends AbstractEntityManager implements Punc
         $query->filterByBuyerCookie($punchoutSessionTransfer->getBuyerCookieOrFail());
 
         return $query->delete();
+    }
+
+    public function updatePunchoutSessionTokenAsExpired(string $sessionToken): int
+    {
+        $now = new DateTime();
+
+        return $this->getFactory()
+            ->createSpyPunchoutSessionQuery()
+            ->filterBySessionToken($sessionToken)
+            ->filterByValidTo($now, Criteria::GREATER_THAN)
+            ->update(['ValidTo' => $now]);
     }
 
     public function createPunchoutSession(PunchoutSessionTransfer $punchoutSessionTransfer): PunchoutSessionTransfer

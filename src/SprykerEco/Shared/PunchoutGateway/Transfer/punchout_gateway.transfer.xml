@@ -362,6 +362,18 @@
         <property name="punchoutSessionToken" type="string" strict="true"/>
     </transfer>
 
+    <transfer name="OauthGrantTypeConfiguration">
+        <property name="identifier" type="string"/>
+        <property name="fullyQualifiedClassName" type="string"/>
+    </transfer>
+
+    <transfer name="OauthScopeRequest">
+        <property name="grantType" type="string"/>
+    </transfer>
+
+    <transfer name="OauthScope">
+    </transfer>
+
     <transfer name="RestCartsAttributes">
         <property name="isPunchout" type="bool" strict="true"/>
         <property name="punchoutProtocol" type="string" strict="true"/>

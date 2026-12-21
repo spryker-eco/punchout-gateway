@@ -34,4 +34,6 @@ interface PunchoutGatewayEntityManagerInterface
     public function deletePunchoutSessionById(PunchoutSessionTransfer $punchoutSessionTransfer): int;
 
     public function deletePunchoutSessionByBuyerCookie(PunchoutSessionTransfer $punchoutSessionTransfer): int;
+
+    public function updatePunchoutSessionTokenAsExpired(string $sessionToken): int;
 }
