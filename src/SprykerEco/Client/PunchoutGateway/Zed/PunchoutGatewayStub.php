@@ -66,4 +66,19 @@ class PunchoutGatewayStub implements PunchoutGatewayStubInterface
 
         return $sessionStartResponseTransfer;
     }
+
+    /**
+     * @uses \SprykerEco\Zed\PunchoutGateway\Communication\Controller\GatewayController::getPunchoutSessionByTokenAction
+     */
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer {
+        /** @var \Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer $punchoutSessionStartResponseTransfer */
+        $punchoutSessionStartResponseTransfer = $this->zedRequestClient->call(
+            '/punchout-gateway/gateway/get-punchout-session-by-token',
+            $punchoutSessionStartRequestTransfer,
+        );
+
+        return $punchoutSessionStartResponseTransfer;
+    }
 }

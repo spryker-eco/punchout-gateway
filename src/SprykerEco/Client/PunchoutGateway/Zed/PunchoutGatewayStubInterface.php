@@ -28,4 +28,8 @@ interface PunchoutGatewayStubInterface
     public function processPunchoutOciStartRequest(
         PunchoutOciLoginRequestTransfer $punchoutOciLoginRequestTransfer,
     ): PunchoutSessionStartResponseTransfer;
+
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer;
 }
