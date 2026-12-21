@@ -116,10 +116,10 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
-     * - Authenticates the cXML sender against stored punchout connections and resolves the customer via customer resolver plugins.
      * - Returns the unknown connection error when `connection.isApi` differs from `isApiRequest` or a Storefront API connection has no `frontendStartUrl`.
-     * - Persists the punchout session linked to the quote and returns the cXML response.
-     * - Sets `startPageUrl` to `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise to `/punchout-cxml-start?session={token}`.
+     * - Authenticates the cXML sender and resolves the customer via customer resolver plugins.
+     * - Persists the punchout session linked to the quote.
+     * - Returns the cXML response with `startPageUrl` `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise `/punchout-cxml-start?session={token}`.
      * - Returns an error response if authentication, customer resolution or the start URL check after the processor plugin fails.
      *
      * @api
@@ -130,10 +130,10 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
-     * - Authenticates the OCI login request via username/password credentials and resolves the customer via customer resolver plugins.
      * - Returns `ERROR_CONNECTION_NOT_FOUND` when `connection.isApi` differs from `isApiRequest` or a Storefront API connection has no `frontendStartUrl`.
+     * - Authenticates the OCI login request via username/password credentials and resolves the customer via customer resolver plugins.
      * - Persists the punchout session with a session token, linked to the quote.
-     * - Sets `redirectUrl` to `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise to `getOciDefaultStartUrl()`.
+     * - Returns `redirectUrl` `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise `getOciDefaultStartUrl()`.
      * - Returns an error response if authentication or customer resolution fails, or the session has no token after the processor plugin.
      *
      * @api
