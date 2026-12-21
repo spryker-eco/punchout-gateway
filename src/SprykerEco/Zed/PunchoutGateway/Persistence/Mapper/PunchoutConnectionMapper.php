@@ -51,6 +51,8 @@ class PunchoutConnectionMapper
         }
 
         $punchoutConnectionTransfer->setMappings($protocolConfiguration[PunchoutGatewayConfig::CONFIGURATION_KEY_MAPPING] ?? []);
+        $punchoutConnectionTransfer->setIsApi((bool)($protocolConfiguration[PunchoutGatewayConfig::CONFIGURATION_KEY_IS_API] ?? false));
+        $punchoutConnectionTransfer->setFrontendStartUrl($protocolConfiguration[PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL] ?? null);
 
         return $punchoutConnectionTransfer;
     }
@@ -101,6 +103,8 @@ class PunchoutConnectionMapper
 
         $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_MAPPING] = $mapping;
 
+        $this->applyChannelConfiguration($punchoutConnectionTransfer, $configuration);
+
         if ($punchoutConnectionTransfer->getProtocolType() === PunchoutGatewayConfig::PROTOCOL_TYPE_CXML) {
             $this->applyCxmlConfiguration($punchoutConnectionTransfer, $punchoutConnectionEntity, $configuration);
         }
@@ -114,6 +118,27 @@ class PunchoutConnectionMapper
         );
 
         return $punchoutConnectionEntity;
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     */
+    protected function applyChannelConfiguration(PunchoutConnectionTransfer $punchoutConnectionTransfer, array &$configuration): void
+    {
+        $isApi = $punchoutConnectionTransfer->getIsApi();
+
+        if ($isApi === null) {
+            return;
+        }
+
+        $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_IS_API] = $isApi;
+        unset($configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL]);
+
+        if (!$isApi) {
+            return;
+        }
+
+        $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL] = $punchoutConnectionTransfer->getFrontendStartUrl();
     }
 
     /**

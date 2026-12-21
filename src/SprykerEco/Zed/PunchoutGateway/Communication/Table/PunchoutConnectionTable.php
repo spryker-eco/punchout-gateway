@@ -12,9 +12,11 @@ namespace SprykerEco\Zed\PunchoutGateway\Communication\Table;
 use Orm\Zed\PunchoutGateway\Persistence\Map\SpyPunchoutConnectionTableMap;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutConnectionQuery;
 use Orm\Zed\Store\Persistence\Map\SpyStoreTableMap;
+use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
 use Spryker\Service\UtilText\Model\Url\Url;
 use Spryker\Zed\Gui\Communication\Table\AbstractTable;
 use Spryker\Zed\Gui\Communication\Table\TableConfiguration;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterface;
 use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 
@@ -30,11 +32,18 @@ class PunchoutConnectionTable extends AbstractTable
 
     protected const string COL_IS_ACTIVE = SpyPunchoutConnectionTableMap::COL_IS_ACTIVE;
 
+    protected const string COL_CHANNEL = 'channel';
+
     protected const string COL_ACTIONS = 'actions';
+
+    protected const string CHANNEL_YVES = 'Yves';
+
+    protected const string CHANNEL_STOREFRONT_API = 'Storefront API';
 
     public function __construct(
         protected PunchoutGatewayRepositoryInterface $repository,
-        protected PunchoutGatewayConfig $moduleConfig
+        protected PunchoutGatewayConfig $moduleConfig,
+        protected UtilEncodingServiceInterface $utilEncodingService
     ) {
     }
 
@@ -44,6 +53,7 @@ class PunchoutConnectionTable extends AbstractTable
             static::COL_ID => 'ID',
             static::COL_NAME => 'Name',
             static::COL_PROTOCOL_TYPE => 'Protocol',
+            static::COL_CHANNEL => 'Channel',
             static::COL_IS_ACTIVE => 'Status',
             static::COL_STORE => 'Customer Default Store',
             static::COL_ACTIONS => 'Actions',
@@ -86,6 +96,7 @@ class PunchoutConnectionTable extends AbstractTable
                 static::COL_NAME => $row[SpyPunchoutConnectionTableMap::COL_NAME],
                 static::COL_STORE => $row['SpyStore'][SpyStoreTableMap::COL_NAME],
                 static::COL_PROTOCOL_TYPE => $row[SpyPunchoutConnectionTableMap::COL_PROTOCOL_TYPE],
+                static::COL_CHANNEL => $this->getChannelName($row[SpyPunchoutConnectionTableMap::COL_CONFIGURATION]),
                 static::COL_IS_ACTIVE => $this->renderStatus((bool)$row[SpyPunchoutConnectionTableMap::COL_IS_ACTIVE]),
                 static::COL_ACTIONS => $this->buildActionButtons($row),
             ];
@@ -94,6 +105,17 @@ class PunchoutConnectionTable extends AbstractTable
         }
 
         return $results;
+    }
+
+    protected function getChannelName(?string $configuration): string
+    {
+        $decodedConfiguration = $configuration ? $this->utilEncodingService->decodeJson($configuration, true) : [];
+
+        if (!($decodedConfiguration[SharedPunchoutGatewayConfig::CONFIGURATION_KEY_IS_API] ?? false)) {
+            return static::CHANNEL_YVES;
+        }
+
+        return static::CHANNEL_STOREFRONT_API;
     }
 
     /**

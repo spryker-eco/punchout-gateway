@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {id: 'cxml-mapping-section', type: 'cxml'},
         {id: 'oci-mapping-section', type: 'oci'}
     ]);
+    main.initChannelToggle();
     initAutocomplete(document);
     main.initMappingRows('cxml-mapping-rows', 'js-add-mapping-row', 'cxml-mapping-row', 'js-remove-mapping-row', initAutocomplete);
     main.initMappingRows('cxml-extrinsic-rows', 'js-add-extrinsic-row', 'cxml-extrinsic-row', 'js-remove-extrinsic-row', initAutocomplete);
