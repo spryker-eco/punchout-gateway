@@ -11,6 +11,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Session;
 
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
@@ -32,7 +33,7 @@ class PunchoutSessionReader implements PunchoutSessionReaderInterface
     ): PunchoutSessionStartResponseTransfer {
         $sessionToken = $punchoutSessionStartRequestTransfer->getSessionTokenOrFail();
         $logContext = [
-            PunchoutGatewayConfig::LOG_CONTEXT_TOKEN_PREFIX => mb_substr($sessionToken, 0, PunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH),
+            PunchoutSessionTransfer::SESSION_TOKEN => $sessionToken,
         ];
 
         $punchoutSessionTransfer = $this->repository->findValidPunchoutSessionByToken($sessionToken);
