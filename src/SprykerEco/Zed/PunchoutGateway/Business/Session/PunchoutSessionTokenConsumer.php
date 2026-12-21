@@ -21,7 +21,7 @@ use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterfac
 
 class PunchoutSessionTokenConsumer implements PunchoutSessionTokenConsumerInterface
 {
-    protected const string LOG_MESSAGE_SESSION_TOKEN_EXPIRED = 'The session token was expired for the token exchange.';
+    protected const string LOG_MESSAGE_SESSION_TOKEN_EXPIRED = 'The PunchOut session token was expired for the token exchange.';
 
     public function __construct(
         protected PunchoutGatewayEntityManagerInterface $entityManager,
@@ -62,7 +62,7 @@ class PunchoutSessionTokenConsumer implements PunchoutSessionTokenConsumerInterf
         }
 
         if ($punchoutSessionTransfer->getIdCustomer() === null) {
-            return $this->createErrorResponse(PunchoutGatewayConfig::ERROR_CUSTOMER_ID_IS_NULL, $logContext);
+            return $this->createErrorResponse(PunchoutGatewayConfig::ERROR_SESSION_CUSTOMER_ID_IS_NULL, $logContext);
         }
 
         $customerResponseTransfer = $this->customerFacade->getCustomerByCriteria(
