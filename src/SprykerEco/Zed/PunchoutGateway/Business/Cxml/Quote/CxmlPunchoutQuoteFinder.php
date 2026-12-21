@@ -20,8 +20,8 @@ class CxmlPunchoutQuoteFinder implements CxmlPunchoutQuoteFinderInterface
 {
     public function __construct(
         protected QuoteFacadeInterface $quoteFacade,
-        protected PunchoutGatewayRepositoryInterface $repository,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

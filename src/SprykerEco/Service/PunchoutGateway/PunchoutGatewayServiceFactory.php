@@ -74,16 +74,16 @@ class PunchoutGatewayServiceFactory extends AbstractServiceFactory
         return new CxmlPunchoutOrderMessageMapper(
             $this->createCxmlEncoder(),
             $this->createPunchoutLogger(),
-            $this->getConfig(),
             $this->createMappingFieldResolver(),
+            $this->getConfig(),
         );
     }
 
     public function createOciFormDataMapper(): OciFormDataMapperInterface
     {
         return new OciFormDataMapper(
-            $this->getConfig(),
             $this->createMappingFieldResolver(),
+            $this->getConfig(),
         );
     }
 
@@ -97,8 +97,8 @@ class PunchoutGatewayServiceFactory extends AbstractServiceFactory
     public function createFieldValueResolver(): FieldValueResolverInterface
     {
         return new FieldValueResolver(
-            $this->getFieldMapperPlugins(),
             $this->createPunchoutLogger(),
+            $this->getFieldMapperPlugins(),
         );
     }
 

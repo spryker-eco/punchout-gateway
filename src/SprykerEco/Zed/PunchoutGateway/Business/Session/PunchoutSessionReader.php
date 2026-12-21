@@ -20,10 +20,10 @@ use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterfac
 class PunchoutSessionReader implements PunchoutSessionReaderInterface
 {
     public function __construct(
-        protected PunchoutGatewayRepositoryInterface $repository,
-        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected QuoteFacadeInterface $quoteFacade,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

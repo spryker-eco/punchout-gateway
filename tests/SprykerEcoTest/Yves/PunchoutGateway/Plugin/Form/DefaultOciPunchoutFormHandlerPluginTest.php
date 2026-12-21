@@ -207,10 +207,10 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     protected function createRealPunchoutGatewayService(): PunchoutGatewayServiceInterface
     {
         $config = new PunchoutGatewayConfig();
-        $fieldValueResolver = new FieldValueResolver([], new NullPunchoutLogger());
+        $fieldValueResolver = new FieldValueResolver(new NullPunchoutLogger(), []);
         $resolver = new MappingFieldResolver($fieldValueResolver);
 
-        $mapper = new OciFormDataMapper($config, $resolver);
+        $mapper = new OciFormDataMapper($resolver, $config);
 
         $factoryMock = $this->getMockBuilder(PunchoutGatewayServiceFactory::class)
             ->onlyMethods(['createOciFormDataMapper', 'createCxmlPunchoutOrderMessageMapper'])

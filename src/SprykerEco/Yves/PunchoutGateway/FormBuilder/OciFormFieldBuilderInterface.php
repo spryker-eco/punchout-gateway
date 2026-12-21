@@ -16,7 +16,7 @@ interface OciFormFieldBuilderInterface
 {
     /**
      * Specification:
-     * - Builds OCI form fields from the quote transfer's items and punchout session data.
+     * - Builds OCI form fields from the quote transfer's items and PunchOut session data.
      * - Returns null when the required OCI session data is missing.
      *
      * @api

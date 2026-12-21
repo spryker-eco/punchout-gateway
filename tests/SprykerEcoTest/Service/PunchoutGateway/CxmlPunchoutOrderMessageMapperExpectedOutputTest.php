@@ -239,18 +239,18 @@ class CxmlPunchoutOrderMessageMapperExpectedOutputTest extends Unit
         return new CxmlPunchoutOrderMessageMapper(
             new CxmlEncoder(Serializer::create()),
             new PunchoutLogger(),
-            new PunchoutGatewayConfig(),
             new MappingFieldResolver(
                 new FieldValueResolver(
+                    new PunchoutLogger(),
                     [
                         'item' => new ItemTransferFieldMapperPlugin(),
                         'quote' => new QuoteTransferFieldMapperPlugin(),
                         'itemAttr' => $this->createItemAttributesFieldMapperPlugin(),
                         'lit' => $this->createLiteralFieldMapperPlugin(),
                     ],
-                    new PunchoutLogger(),
                 ),
             ),
+            new PunchoutGatewayConfig(),
         );
     }
 

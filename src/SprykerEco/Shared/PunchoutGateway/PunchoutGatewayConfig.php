@@ -19,7 +19,7 @@ interface PunchoutGatewayConfig
 
     public const string CXML_SETUP_PREFIX = '/punchout-cxml-setup';
 
-    public const string DEFAULT_QUOTE_NAME = 'Punchout';
+    public const string DEFAULT_QUOTE_NAME = 'PunchOut';
 
     public const string OPERATION_EDIT = 'edit';
 

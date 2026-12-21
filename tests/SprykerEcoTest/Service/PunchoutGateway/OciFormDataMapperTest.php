@@ -234,16 +234,16 @@ class OciFormDataMapperTest extends Unit
     protected function createMapper(?PunchoutGatewayConfig $config = null): OciFormDataMapper
     {
         return new OciFormDataMapper(
-            $config ?? new PunchoutGatewayConfig(),
             new MappingFieldResolver(
                 new FieldValueResolver(
+                    new PunchoutLogger(),
                     [
                         'item' => new ItemTransferFieldMapperPlugin(),
                         'quote' => new QuoteTransferFieldMapperPlugin(),
                     ],
-                    new PunchoutLogger(),
                 ),
             ),
+            $config ?? new PunchoutGatewayConfig(),
         );
     }
 

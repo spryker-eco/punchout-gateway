@@ -20,7 +20,7 @@ class PunchoutSecurityHeaderExpanderPlugin extends AbstractPlugin implements Sec
     /**
      * {@inheritDoc}
      * - Reads a precomputed CSP fragment from the HTTP session and merges it into `Content-Security-Policy`.
-     * - No-op when no fragment is stored in the session (i.e. no punchout session has been started).
+     * - No-op when no fragment is stored in the session (i.e. no PunchOut session has been started).
      *
      * @api
      *

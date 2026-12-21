@@ -72,8 +72,8 @@ class PunchoutGatewayCommunicationFactory extends AbstractCommunicationFactory
     {
         return new PunchoutConnectionFormDataProvider(
             $this->getStoreFacade(),
-            $this->getProcessorPlugins(),
             $this->getPunchoutGatewayService(),
+            $this->getProcessorPlugins(),
         );
     }
 

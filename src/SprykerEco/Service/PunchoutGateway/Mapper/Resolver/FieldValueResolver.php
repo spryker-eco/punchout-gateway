@@ -19,8 +19,8 @@ class FieldValueResolver implements FieldValueResolverInterface
      * @param array<string, \SprykerEco\Service\PunchoutGateway\Dependency\Plugin\PunchoutFieldMapperPluginInterface> $fieldMapperPlugins
      */
     public function __construct(
-        protected array $fieldMapperPlugins,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected array $fieldMapperPlugins,
     ) {
     }
 
