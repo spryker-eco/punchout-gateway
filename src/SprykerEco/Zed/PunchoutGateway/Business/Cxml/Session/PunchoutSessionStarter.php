@@ -12,6 +12,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Cxml\Session;
 use Generated\Shared\Transfer\CustomerCriteriaTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
@@ -50,13 +51,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
         if ($punchoutSessionTransfer === null) {
             $this->punchoutLogger->logGenericErrorMessage(
                 SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
-                [
-                    'tokenPrefix' => mb_substr(
-                        $sessionStartRequestTransfer->getSessionTokenOrFail(),
-                        0,
-                        SharedPunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH,
-                    ),
-                ],
+                [PunchoutSessionTransfer::SESSION_TOKEN => $sessionStartRequestTransfer->getSessionTokenOrFail()],
             );
 
             return $this->createErrorResponse(static::ERROR_SESSION_INVALID);

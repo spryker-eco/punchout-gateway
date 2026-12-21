@@ -12,6 +12,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Session;
 use Generated\Shared\Transfer\CustomerCriteriaTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
@@ -38,7 +39,7 @@ class PunchoutSessionTokenConsumer implements PunchoutSessionTokenConsumerInterf
         $sessionToken = $punchoutSessionStartRequestTransfer->getSessionTokenOrFail();
         $affectedRows = $this->entityManager->updatePunchoutSessionTokenAsExpired($sessionToken);
         $logContext = [
-            PunchoutGatewayConfig::LOG_CONTEXT_TOKEN_PREFIX => mb_substr($sessionToken, 0, PunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH),
+            PunchoutSessionTransfer::SESSION_TOKEN => $sessionToken,
             PunchoutGatewayConfig::LOG_CONTEXT_AFFECTED_ROWS => $affectedRows,
         ];
 
