@@ -111,24 +111,6 @@ class DefaultCxmlProcessorPluginTest extends Unit
         $this->assertSame($connectionTransfer->getIdPunchoutConnection(), $result->getIdPunchoutConnection());
     }
 
-    public function testAuthenticateWithWrongSharedSecretReturnsNull(): void
-    {
-        // Arrange
-        $connectionTransfer = $this->buildConnectionWithCxmlConfig('https://test.local/cxml', 'correct-secret');
-        $setupRequestTransfer = $this->buildCxmlSetupRequest(
-            $connectionTransfer,
-            'https://test.local/cxml/setup',
-            'wrong-secret',
-        );
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->authenticate($setupRequestTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
     public function testResolveCustomerWithValidEmailReturnsCustomerTransfer(): void
     {
         // Arrange
@@ -149,67 +131,6 @@ class DefaultCxmlProcessorPluginTest extends Unit
         // Assert
         $this->assertNotNull($result);
         $this->assertSame($customerTransfer->getIdCustomer(), $result->getIdCustomer());
-    }
-
-    public function testResolveCustomerWithNoCxmlSetupRequestReturnsNull(): void
-    {
-        // Arrange
-        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveCustomer($setupRequestTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
-    public function testResolveCustomerWithMissingUserEmailExtrinsicReturnsNull(): void
-    {
-        // Arrange
-        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
-            ->setCxmlSetupRequest(
-                (new PunchoutCxmlSetupRequestTransfer())->setExtrinsicFields([]),
-            );
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveCustomer($setupRequestTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
-    public function testResolveQuoteWithEmptyBuyerCookieReturnsNewDefaultQuote(): void
-    {
-        // Arrange
-        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
-            ->setCxmlSetupRequest(new PunchoutCxmlSetupRequestTransfer());
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveQuote($setupRequestTransfer);
-
-        // Assert
-        $this->assertNull($result->getIdQuote());
-        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
-    }
-
-    public function testResolveQuoteWithUnknownBuyerCookieReturnsNewDefaultQuote(): void
-    {
-        // Arrange
-        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
-            ->setCxmlSetupRequest(
-                (new PunchoutCxmlSetupRequestTransfer())->setBuyerCookie(sprintf('no-such-cookie-%s', uniqid())),
-            );
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveQuote($setupRequestTransfer);
-
-        // Assert
-        $this->assertNull($result->getIdQuote());
-        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
     }
 
     public function testResolveQuoteWithKnownBuyerCookieReturnsExistingQuote(): void
@@ -241,21 +162,6 @@ class DefaultCxmlProcessorPluginTest extends Unit
 
         // Assert
         $this->assertSame($persistedQuote->getIdQuote(), $result->getIdQuote());
-    }
-
-    public function testExpandQuoteWithNoCxmlSetupRequestReturnsUnchangedQuote(): void
-    {
-        // Arrange
-        $quoteTransfer = (new QuoteTransfer())->setName('my-quote');
-        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
-        $plugin = new DefaultCxmlProcessorPlugin();
-
-        // Act
-        $result = $plugin->expandQuote($quoteTransfer, $setupRequestTransfer);
-
-        // Assert
-        $this->assertSame('my-quote', $result->getName());
-        $this->assertNull($result->getShippingAddress());
     }
 
     public function testExpandQuoteWithShippingAddressMapsAddressToQuote(): void
@@ -337,6 +243,100 @@ class DefaultCxmlProcessorPluginTest extends Unit
         $this->assertSame(sprintf('/punchout-cxml-start?session=%s', $sessionToken), $result->getStartPageUrl());
         $this->assertSame('test-payload-id', $result->getPayloadId());
         $this->assertSame('2024-01-01T00:00:00+00:00', $result->getTimestamp());
+    }
+
+    public function testAuthenticateWithWrongSharedSecretReturnsNull(): void
+    {
+        // Arrange
+        $connectionTransfer = $this->buildConnectionWithCxmlConfig('https://test.local/cxml', 'correct-secret');
+        $setupRequestTransfer = $this->buildCxmlSetupRequest(
+            $connectionTransfer,
+            'https://test.local/cxml/setup',
+            'wrong-secret',
+        );
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->authenticate($setupRequestTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testResolveCustomerWithNoCxmlSetupRequestReturnsNull(): void
+    {
+        // Arrange
+        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveCustomer($setupRequestTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testResolveCustomerWithMissingUserEmailExtrinsicReturnsNull(): void
+    {
+        // Arrange
+        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
+            ->setCxmlSetupRequest(
+                (new PunchoutCxmlSetupRequestTransfer())->setExtrinsicFields([]),
+            );
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveCustomer($setupRequestTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testResolveQuoteWithEmptyBuyerCookieReturnsNewDefaultQuote(): void
+    {
+        // Arrange
+        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
+            ->setCxmlSetupRequest(new PunchoutCxmlSetupRequestTransfer());
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveQuote($setupRequestTransfer);
+
+        // Assert
+        $this->assertNull($result->getIdQuote());
+        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
+    }
+
+    public function testResolveQuoteWithUnknownBuyerCookieReturnsNewDefaultQuote(): void
+    {
+        // Arrange
+        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
+            ->setCxmlSetupRequest(
+                (new PunchoutCxmlSetupRequestTransfer())->setBuyerCookie(sprintf('no-such-cookie-%s', uniqid())),
+            );
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveQuote($setupRequestTransfer);
+
+        // Assert
+        $this->assertNull($result->getIdQuote());
+        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
+    }
+
+    public function testExpandQuoteWithNoCxmlSetupRequestReturnsUnchangedQuote(): void
+    {
+        // Arrange
+        $quoteTransfer = (new QuoteTransfer())->setName('my-quote');
+        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
+        $plugin = new DefaultCxmlProcessorPlugin();
+
+        // Act
+        $result = $plugin->expandQuote($quoteTransfer, $setupRequestTransfer);
+
+        // Assert
+        $this->assertSame('my-quote', $result->getName());
+        $this->assertNull($result->getShippingAddress());
     }
 
     protected function buildConnectionWithCxmlConfig(string $requestUrl, string $sharedSecret): PunchoutConnectionTransfer

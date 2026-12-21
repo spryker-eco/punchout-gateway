@@ -80,24 +80,6 @@ class PunchoutConnectionFormTypeTest extends Unit
         $this->assertFalse($this->hasRequestUrlAlreadyExistsError($form));
     }
 
-    public function testValidateOciWithDuplicateRequestUrlAddsError(): void
-    {
-        // Arrange
-        $slug = sprintf('oci-slug-%s', uniqid());
-        $this->tester->havePunchoutConnection([
-            'fk_store' => $this->storeTransfer->getIdStore(),
-            'request_url' => PunchoutGatewayConfig::OCI_URL_PREFIX . $slug,
-            'protocol_type' => PunchoutGatewayConfig::PROTOCOL_TYPE_OCI,
-        ]);
-        $form = $this->createConnectionForm($this->buildOciFormOptions());
-
-        // Act
-        $form->submit($this->buildOciFormData($slug));
-
-        // Assert
-        $this->assertTrue($this->hasRequestUrlAlreadyExistsError($form));
-    }
-
     public function testValidateOciWithDuplicateRequestUrlFromExcludedConnectionDoesNotAddError(): void
     {
         // Arrange
@@ -126,42 +108,6 @@ class PunchoutConnectionFormTypeTest extends Unit
 
         // Assert
         $this->assertFalse($this->hasProcessorPluginIncompatibleError($form));
-    }
-
-    public function testValidateProcessorPluginWithIncompatiblePluginAddsError(): void
-    {
-        // Arrange
-        $form = $this->createConnectionForm($this->buildPluginFormOptions(DefaultCxmlProcessorPlugin::class, 'oci'));
-
-        // Act
-        $form->submit($this->buildPluginFormData('oci', DefaultCxmlProcessorPlugin::class));
-
-        // Assert
-        $this->assertTrue($this->hasProcessorPluginIncompatibleError($form));
-    }
-
-    public function testGivenStorefrontApiChannelWithoutFrontendStartUrlWhenSubmittingThenFrontendStartUrlHasError(): void
-    {
-        // Arrange
-        $form = $this->createConnectionForm($this->buildCxmlFormOptions());
-
-        // Act
-        $form->submit($this->buildChannelFormData(static::CHANNEL_STOREFRONT_API, ''));
-
-        // Assert
-        $this->assertCount(1, $form->get(static::FIELD_FRONTEND_START_URL)->getErrors());
-    }
-
-    public function testGivenStorefrontApiChannelWithHttpFrontendStartUrlWhenSubmittingThenFrontendStartUrlHasError(): void
-    {
-        // Arrange
-        $form = $this->createConnectionForm($this->buildCxmlFormOptions());
-
-        // Act
-        $form->submit($this->buildChannelFormData(static::CHANNEL_STOREFRONT_API, 'http://shop.example.com/punchout'));
-
-        // Assert
-        $this->assertCount(1, $form->get(static::FIELD_FRONTEND_START_URL)->getErrors());
     }
 
     public function testGivenStorefrontApiChannelWithHttpsFrontendStartUrlWhenSubmittingThenFrontendStartUrlHasNoError(): void
@@ -202,6 +148,60 @@ class PunchoutConnectionFormTypeTest extends Unit
 
         // Assert
         $this->assertSame('POST', $form->get('ociConfiguration')->get('formMethod')->getData());
+    }
+
+    public function testValidateOciWithDuplicateRequestUrlAddsError(): void
+    {
+        // Arrange
+        $slug = sprintf('oci-slug-%s', uniqid());
+        $this->tester->havePunchoutConnection([
+            'fk_store' => $this->storeTransfer->getIdStore(),
+            'request_url' => PunchoutGatewayConfig::OCI_URL_PREFIX . $slug,
+            'protocol_type' => PunchoutGatewayConfig::PROTOCOL_TYPE_OCI,
+        ]);
+        $form = $this->createConnectionForm($this->buildOciFormOptions());
+
+        // Act
+        $form->submit($this->buildOciFormData($slug));
+
+        // Assert
+        $this->assertTrue($this->hasRequestUrlAlreadyExistsError($form));
+    }
+
+    public function testValidateProcessorPluginWithIncompatiblePluginAddsError(): void
+    {
+        // Arrange
+        $form = $this->createConnectionForm($this->buildPluginFormOptions(DefaultCxmlProcessorPlugin::class, 'oci'));
+
+        // Act
+        $form->submit($this->buildPluginFormData('oci', DefaultCxmlProcessorPlugin::class));
+
+        // Assert
+        $this->assertTrue($this->hasProcessorPluginIncompatibleError($form));
+    }
+
+    public function testGivenStorefrontApiChannelWithoutFrontendStartUrlWhenSubmittingThenFrontendStartUrlHasError(): void
+    {
+        // Arrange
+        $form = $this->createConnectionForm($this->buildCxmlFormOptions());
+
+        // Act
+        $form->submit($this->buildChannelFormData(static::CHANNEL_STOREFRONT_API, ''));
+
+        // Assert
+        $this->assertCount(1, $form->get(static::FIELD_FRONTEND_START_URL)->getErrors());
+    }
+
+    public function testGivenStorefrontApiChannelWithHttpFrontendStartUrlWhenSubmittingThenFrontendStartUrlHasError(): void
+    {
+        // Arrange
+        $form = $this->createConnectionForm($this->buildCxmlFormOptions());
+
+        // Act
+        $form->submit($this->buildChannelFormData(static::CHANNEL_STOREFRONT_API, 'http://shop.example.com/punchout'));
+
+        // Assert
+        $this->assertCount(1, $form->get(static::FIELD_FRONTEND_START_URL)->getErrors());
     }
 
     protected function createConnectionForm(array $options = []): FormInterface

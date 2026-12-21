@@ -63,27 +63,6 @@ class PunchoutCredentialFormTypeTest extends Unit
         $this->assertFalse($this->hasUsernameAlreadyExistsError($form));
     }
 
-    public function testValidateUsernameWithDuplicateUsernameForSameConnectionAddsError(): void
-    {
-        // Arrange
-        $username = sprintf('ExistingUser_%s', uniqid());
-        $storeTransfer = $this->getLocator()->store()->facade()->getAllStores()[0];
-        $connectionTransfer = $this->tester->havePunchoutConnection(['fk_store' => $storeTransfer->getIdStore()]);
-        $this->tester->havePunchoutCredential([
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
-            'username' => $username,
-        ]);
-        $form = $this->createCredentialForm([
-            PunchoutCredentialFormType::OPTION_ID_PUNCHOUT_CONNECTION => $connectionTransfer->getIdPunchoutConnection(),
-        ]);
-
-        // Act
-        $form->submit($this->buildFormData($username));
-
-        // Assert
-        $this->assertTrue($this->hasUsernameAlreadyExistsError($form));
-    }
-
     public function testValidateUsernameWithDuplicateUsernameForAnotherConnectionNoError(): void
     {
         // Arrange
@@ -104,6 +83,27 @@ class PunchoutCredentialFormTypeTest extends Unit
 
         // Assert
         $this->assertFalse($this->hasUsernameAlreadyExistsError($form));
+    }
+
+    public function testValidateUsernameWithDuplicateUsernameForSameConnectionAddsError(): void
+    {
+        // Arrange
+        $username = sprintf('ExistingUser_%s', uniqid());
+        $storeTransfer = $this->getLocator()->store()->facade()->getAllStores()[0];
+        $connectionTransfer = $this->tester->havePunchoutConnection(['fk_store' => $storeTransfer->getIdStore()]);
+        $this->tester->havePunchoutCredential([
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
+            'username' => $username,
+        ]);
+        $form = $this->createCredentialForm([
+            PunchoutCredentialFormType::OPTION_ID_PUNCHOUT_CONNECTION => $connectionTransfer->getIdPunchoutConnection(),
+        ]);
+
+        // Act
+        $form->submit($this->buildFormData($username));
+
+        // Assert
+        $this->assertTrue($this->hasUsernameAlreadyExistsError($form));
     }
 
     protected function createCredentialForm(array $options = []): FormInterface
