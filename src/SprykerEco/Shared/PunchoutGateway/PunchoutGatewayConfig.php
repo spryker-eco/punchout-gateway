@@ -149,6 +149,14 @@ interface PunchoutGatewayConfig
 
     public const string LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS = 'processorPluginClass';
 
+    public const string LOG_CONTEXT_TOKEN_PREFIX = 'tokenPrefix';
+
+    public const string LOG_CONTEXT_AFFECTED_ROWS = 'affectedRows';
+
+    public const string OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION = 'id_punchout_session';
+
+    public const string OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT = 'punchout_expires_at';
+
     public const string DIRECTIVE_FRAME_ANCESTORS = 'frame-ancestors';
 
     public const string CONFIGURATION_KEY_MAPPING = 'mapping';

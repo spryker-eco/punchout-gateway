@@ -59,4 +59,17 @@ class PunchoutGatewayClient extends AbstractClient implements PunchoutGatewayCli
             ->createPunchoutGatewayStub()
             ->startPunchoutCxmlSession($sessionStartRequestTransfer);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer {
+        return $this->getFactory()
+            ->createPunchoutGatewayStub()
+            ->getPunchoutSessionByToken($punchoutSessionStartRequestTransfer);
+    }
 }

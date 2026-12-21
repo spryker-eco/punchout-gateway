@@ -39,6 +39,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
 
     public const string PLUGINS_PROCESSORS = 'PLUGINS_PROCESSORS';
 
+    public const string FACADE_OAUTH_CUSTOMER_CONNECTOR = 'FACADE_OAUTH_CUSTOMER_CONNECTOR';
+
     public function provideBusinessLayerDependencies(Container $container): Container
     {
         $container = parent::provideBusinessLayerDependencies($container);
@@ -50,6 +52,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addCalculationFacade($container);
         $container = $this->addPriceFacade($container);
         $container = $this->addPunchoutGatewayService($container);
+        $container = $this->addOauthCustomerConnectorFacade($container);
+        $container = $this->addUtilEncodingService($container);
 
         return $container;
     }
@@ -71,6 +75,7 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addUtilEncodingService($container);
         $container = $this->addPunchoutProcessorPlugins($container);
         $container = $this->addPunchoutGatewayService($container);
+        $container = $this->addOauthCustomerConnectorFacade($container);
 
         return $container;
     }
@@ -151,6 +156,15 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
     {
         $container->set(static::SERVICE_UTIL_ENCODING, function (Container $container) {
             return $container->getLocator()->utilEncoding()->service();
+        });
+
+        return $container;
+    }
+
+    protected function addOauthCustomerConnectorFacade(Container $container): Container
+    {
+        $container->set(static::FACADE_OAUTH_CUSTOMER_CONNECTOR, function (Container $container) {
+            return $container->getLocator()->oauthCustomerConnector()->facade();
         });
 
         return $container;

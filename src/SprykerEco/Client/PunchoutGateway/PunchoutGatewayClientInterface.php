@@ -50,4 +50,15 @@ interface PunchoutGatewayClientInterface
     public function processPunchoutOciStartRequest(
         PunchoutOciLoginRequestTransfer $punchoutOciLoginRequestTransfer,
     ): PunchoutSessionStartResponseTransfer;
+
+    /**
+     * Specification:
+     * - Makes a Zed request.
+     * - Returns the PunchOut session context of a valid token. See `PunchoutGatewayFacadeInterface::getPunchoutSessionByToken()`.
+     *
+     * @api
+     */
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer;
 }
