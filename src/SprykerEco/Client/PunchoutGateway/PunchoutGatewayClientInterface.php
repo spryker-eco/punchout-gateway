@@ -30,7 +30,7 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Validates the punchout session token via Zed.
+     * - Validates the PunchOut session token via Zed.
      * - Returns customer and store data for session login.
      * - Returns isSuccess=false if token is invalid, expired, or connection inactive.
      *

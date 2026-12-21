@@ -9,7 +9,7 @@ The PunchOut Gateway module provides a basic implementation of OCI and cXML Punc
 ## Supported use cases
 
 - Any number of simultaneously active OCI and cXML connections in a single shop.
-- **OCI:** every login creates a fresh `Punchout` cart.
+- **OCI:** every login creates a fresh `PunchOut` cart.
 - **cXML:** a single cart is created or reused per `BuyerCookie` value, so a buyer can resume an in-progress cart.
 - iframe embedding (global, opt-in — see [Support iframe embedding](#support-iframe-embedding)).
 
@@ -60,7 +60,7 @@ When enabled, the module emits structured entries through `PunchoutLoggerInterfa
 | `getOciDefaultStartUrl()` | `'/'` | Default redirect URL after OCI session start. |
 | `getCxmlSessionTokenLength()` | `32` | Length of the generated cXML session token. Bounds 16–128. |
 
-These values can also be changed at runtime in the Back Office under *Configuration > Punchout Gateway*.
+These values can also be changed at runtime in the Back Office under *Configuration > PunchOut Gateway*.
 
 ### 4. Update Quote configuration
 
@@ -195,7 +195,7 @@ Back Office Zed translations ship in `data/translation/Zed/en_US.csv` and `de_DE
 
 ### Verify the integration
 
-- Open *Punchout Connections* in the Back Office — the grid renders empty until you create a connection.
+- Open *PunchOut Connections* in the Back Office — the grid renders empty until you create a connection.
 - Run the demo command and confirm `spy_punchout_connection` and the grid reflect the demo cXML and OCI connections for store `DE`:
 
 ```bash
@@ -208,7 +208,7 @@ Do not use demo data in production.
 
 ## Manage connections (Back Office)
 
-Open *Punchout Connections*. The grid lists every connection across all stores with *View*, *Edit*, *Activate*/*Deactivate*, and *Delete* actions.
+Open *PunchOut Connections*. The grid lists every connection across all stores with *View*, *Edit*, *Activate*/*Deactivate*, and *Delete* actions.
 
 ### Create a connection
 

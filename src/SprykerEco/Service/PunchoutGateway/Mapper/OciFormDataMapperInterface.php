@@ -18,7 +18,7 @@ interface OciFormDataMapperInterface
      * @api
      *
      * Builds the OCI form data transfer from the quote, applying per-connection field-map overrides.
-     * Returns null when the quote has no punchout session, no browser form post URL, or no OCI login request.
+     * Returns null when the quote has no PunchOut session, no browser form post URL, or no OCI login request.
      */
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
 }

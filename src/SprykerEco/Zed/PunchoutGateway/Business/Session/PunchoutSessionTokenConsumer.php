@@ -24,11 +24,11 @@ class PunchoutSessionTokenConsumer implements PunchoutSessionTokenConsumerInterf
     protected const string LOG_MESSAGE_SESSION_TOKEN_EXPIRED = 'The PunchOut session token was expired for the token exchange.';
 
     public function __construct(
+        protected CustomerFacadeInterface $customerFacade,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
+        protected PunchoutLoggerInterface $punchoutLogger,
         protected PunchoutGatewayEntityManagerInterface $entityManager,
         protected PunchoutGatewayRepositoryInterface $repository,
-        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
-        protected CustomerFacadeInterface $customerFacade,
-        protected PunchoutLoggerInterface $punchoutLogger,
     ) {
     }
 

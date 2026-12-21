@@ -22,9 +22,9 @@ use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 class PunchoutSessionOauthUserProvider implements PunchoutSessionOauthUserProviderInterface
 {
     public function __construct(
-        protected PunchoutSessionTokenConsumerInterface $punchoutSessionTokenConsumer,
         protected OauthCustomerConnectorFacadeInterface $oauthCustomerConnectorFacade,
         protected UtilEncodingServiceInterface $utilEncodingService,
+        protected PunchoutSessionTokenConsumerInterface $punchoutSessionTokenConsumer,
         protected PunchoutGatewayConfig $config,
     ) {
     }

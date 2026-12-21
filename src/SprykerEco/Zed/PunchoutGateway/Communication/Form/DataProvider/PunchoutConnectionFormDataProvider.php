@@ -25,8 +25,8 @@ class PunchoutConnectionFormDataProvider
      */
     public function __construct(
         protected StoreFacadeInterface $storeFacade,
-        protected array $processorPlugins,
         protected PunchoutGatewayServiceInterface $punchoutGatewayService,
+        protected array $processorPlugins,
     ) {
     }
 

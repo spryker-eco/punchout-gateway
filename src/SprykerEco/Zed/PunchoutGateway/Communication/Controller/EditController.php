@@ -41,7 +41,7 @@ class EditController extends AbstractController
             $id = $request->query->get(PunchoutGatewayConfig::PARAM_ID_CONNECTION);
             $idPunchoutConnection = $this->castId($id);
         } catch (InvalidIdException) {
-            $this->addErrorMessage('Punchout connection ID `%id` is invalid.', ['%id' => $id]);
+            $this->addErrorMessage('PunchOut connection ID `%id` is invalid.', ['%id' => $id]);
 
             return $this->redirectResponse(PunchoutGatewayConfig::URL_LIST);
         }
@@ -49,7 +49,7 @@ class EditController extends AbstractController
         $punchoutConnectionTransfer = $this->getFacade()->findPunchoutConnectionById($idPunchoutConnection);
 
         if ($punchoutConnectionTransfer === null) {
-            $this->addErrorMessage('Punchout connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
+            $this->addErrorMessage('PunchOut connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
 
             return $this->redirectResponse(PunchoutGatewayConfig::URL_LIST);
         }
@@ -97,7 +97,7 @@ class EditController extends AbstractController
         $punchoutConnectionTransfer = $this->getFacade()->findPunchoutConnectionById($idPunchoutConnection);
 
         if ($punchoutConnectionTransfer === null) {
-            $this->addErrorMessage('Punchout connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
+            $this->addErrorMessage('PunchOut connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
 
             return $this->redirectResponse($redirectUrl);
         }
@@ -141,15 +141,15 @@ class EditController extends AbstractController
         try {
             $this->getFacade()->updatePunchoutConnection($punchoutConnectionTransfer);
 
-            $this->addSuccessMessage('Punchout connection saved successfully.');
+            $this->addSuccessMessage('PunchOut connection saved successfully.');
 
             return $this->redirectResponse(
                 sprintf('%s?%s=%d', PunchoutGatewayConfig::URL_EDIT, PunchoutGatewayConfig::PARAM_ID_CONNECTION, $idPunchoutConnection),
             );
         } catch (PropelException | RuntimeException $e) {
-            $this->addErrorMessage('Punchout connection was not saved, check the logs.');
+            $this->addErrorMessage('PunchOut connection was not saved, check the logs.');
             $this->getLogger()->error(
-                'Punchout connection was not saved, check the logs.',
+                'PunchOut connection was not saved, check the logs.',
                 [
                     'exception' => $e,
                     'previousException' => $e->getPrevious(),

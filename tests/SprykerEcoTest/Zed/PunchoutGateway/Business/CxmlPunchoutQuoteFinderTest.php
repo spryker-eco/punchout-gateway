@@ -169,8 +169,8 @@ class CxmlPunchoutQuoteFinderTest extends Unit
     ): CxmlPunchoutQuoteFinder {
         return new CxmlPunchoutQuoteFinder(
             $quoteFacadeMock ?? $this->createQuoteFacadeMock(),
-            $repositoryMock ?? $this->createRepositoryMock(),
             $loggerMock ?? $this->createLoggerMock(),
+            $repositoryMock ?? $this->createRepositoryMock(),
         );
     }
 

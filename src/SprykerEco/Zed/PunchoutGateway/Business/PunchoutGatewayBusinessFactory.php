@@ -111,9 +111,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createSessionCreator(),
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
-            $this->getRepository(),
             $this->createConnectionChannelValidator(),
             $this->createStartUrlValidator(),
+            $this->getRepository(),
         );
     }
 
@@ -124,9 +124,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createSessionCreator(),
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
-            $this->getRepository(),
             $this->createConnectionChannelValidator(),
             $this->createStartUrlResolver(),
+            $this->getRepository(),
         );
     }
 
@@ -136,9 +136,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->getCustomerFacade(),
             $this->getQuoteFacade(),
             $this->getPunchoutLogger(),
+            $this->createConnectionChannelValidator(),
             $this->getRepository(),
             $this->getConfig(),
-            $this->createConnectionChannelValidator(),
         );
     }
 
@@ -170,16 +170,16 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     public function createPunchoutOciAuthenticator(): PunchoutOciAuthenticatorInterface
     {
         return new PunchoutOciAuthenticator(
-            $this->getRepository(),
             $this->getPunchoutLogger(),
+            $this->getRepository(),
         );
     }
 
     public function createPunchoutQuoteExpander(): PunchoutQuoteExpanderInterface
     {
         return new PunchoutQuoteExpander(
-            $this->getRepository(),
             $this->getPunchoutSessionInQuoteExpanderPlugins(),
+            $this->getRepository(),
         );
     }
 
@@ -222,8 +222,8 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     {
         return new CxmlPunchoutQuoteFinder(
             $this->getQuoteFacade(),
-            $this->getRepository(),
             $this->getPunchoutLogger(),
+            $this->getRepository(),
         );
     }
 
@@ -250,30 +250,30 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     public function createPunchoutSessionTokenConsumer(): PunchoutSessionTokenConsumerInterface
     {
         return new PunchoutSessionTokenConsumer(
+            $this->getCustomerFacade(),
+            $this->createConnectionChannelValidator(),
+            $this->getPunchoutLogger(),
             $this->getEntityManager(),
             $this->getRepository(),
-            $this->createConnectionChannelValidator(),
-            $this->getCustomerFacade(),
-            $this->getPunchoutLogger(),
         );
     }
 
     public function createPunchoutSessionReader(): PunchoutSessionReaderInterface
     {
         return new PunchoutSessionReader(
-            $this->getRepository(),
-            $this->createConnectionChannelValidator(),
             $this->getQuoteFacade(),
+            $this->createConnectionChannelValidator(),
             $this->getPunchoutLogger(),
+            $this->getRepository(),
         );
     }
 
     public function createPunchoutSessionOauthUserProvider(): PunchoutSessionOauthUserProviderInterface
     {
         return new PunchoutSessionOauthUserProvider(
-            $this->createPunchoutSessionTokenConsumer(),
             $this->getOauthCustomerConnectorFacade(),
             $this->getUtilEncodingService(),
+            $this->createPunchoutSessionTokenConsumer(),
             $this->getConfig(),
         );
     }

@@ -12,7 +12,7 @@ namespace SprykerEco\Yves\PunchoutGateway\Dependency\Plugin;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 
 /**
- * Enhances Content-Security-Policy directives for protocol-specific punchout form submission at session start.
+ * Enhances Content-Security-Policy directives for protocol-specific PunchOut form submission at session start.
  *
  * @api
  */

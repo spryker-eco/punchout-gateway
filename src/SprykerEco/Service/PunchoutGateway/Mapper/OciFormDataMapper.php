@@ -42,8 +42,8 @@ class OciFormDataMapper implements OciFormDataMapperInterface
     ];
 
     public function __construct(
-        protected PunchoutGatewayConfig $config,
         protected MappingFieldResolverInterface $mappingFieldResolver,
+        protected PunchoutGatewayConfig $config,
     ) {
     }
 
