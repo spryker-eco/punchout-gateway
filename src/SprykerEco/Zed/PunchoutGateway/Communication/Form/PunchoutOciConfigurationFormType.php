@@ -105,6 +105,7 @@ class PunchoutOciConfigurationFormType extends AbstractType
             'attr' => [
                 'placeholder' => 'Defaults to %field',
                 'autocomplete' => 'off',
+                'data-1p-ignore' => true,
             ],
             'attr_translation_parameters' => ['%field' => PunchoutGatewayConfig::OCI_DEFAULT_USERNAME_FIELD],
         ]);
@@ -122,6 +123,7 @@ class PunchoutOciConfigurationFormType extends AbstractType
             'attr' => [
                 'placeholder' => 'Defaults to %field',
                 'autocomplete' => 'off',
+                'data-1p-ignore' => true,
             ],
             'attr_translation_parameters' => ['%field' => PunchoutGatewayConfig::OCI_DEFAULT_PASSWORD_FIELD],
         ]);

@@ -26,7 +26,6 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Creates a new punchout connection and persists it to the database.
-     * - Encodes protocol-specific configuration (cXML/OCI), `isApi` and `frontendStartUrl` into the configuration column.
      * - Returns the transfer with the generated ID.
      *
      * @api
@@ -36,8 +35,6 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Updates an existing punchout connection identified by idPunchoutConnection.
-     * - Encodes protocol-specific configuration (cXML/OCI), `isApi` and `frontendStartUrl` into the configuration column.
-     * - Stores `frontendStartUrl` only when `isApi` is `true`. Keeps the stored channel when `isApi` is `null`.
      * - Returns the updated transfer.
      *
      * @api
@@ -56,7 +53,6 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Finds a punchout connection by its primary key.
-     * - Returns `isApi` = `false` when the connection has no stored channel.
      * - Returns null if not found.
      *
      * @api
