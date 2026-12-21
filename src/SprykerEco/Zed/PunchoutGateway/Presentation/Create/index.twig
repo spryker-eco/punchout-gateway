@@ -46,6 +46,20 @@
                     {{ form_help(punchoutConnectionForm.protocolType) }}
                 </div>
 
+                <div class="form-group {% if punchoutConnectionForm.isApi.vars.errors|length > 0 %}has-error{% endif %}">
+                    {{ form_label(punchoutConnectionForm.isApi) }}
+                    {{ form_widget(punchoutConnectionForm.isApi) }}
+                    {{ form_errors(punchoutConnectionForm.isApi) }}
+                    {{ form_help(punchoutConnectionForm.isApi) }}
+                </div>
+
+                <div id="frontend-start-url-section" class="form-group {% if punchoutConnectionForm.frontendStartUrl.vars.errors|length > 0 %}has-error{% endif %}">
+                    {{ form_label(punchoutConnectionForm.frontendStartUrl) }}
+                    {{ form_widget(punchoutConnectionForm.frontendStartUrl) }}
+                    {{ form_errors(punchoutConnectionForm.frontendStartUrl) }}
+                    {{ form_help(punchoutConnectionForm.frontendStartUrl) }}
+                </div>
+
                 <div class="form-group">
                     {{ form_label(punchoutConnectionForm.processorPluginClass) }}
                     {{ form_widget(punchoutConnectionForm.processorPluginClass) }}

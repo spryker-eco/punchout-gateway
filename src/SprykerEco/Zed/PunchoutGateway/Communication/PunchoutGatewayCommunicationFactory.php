@@ -54,6 +54,7 @@ class PunchoutGatewayCommunicationFactory extends AbstractCommunicationFactory
         return new PunchoutConnectionTable(
             $this->getRepository(),
             $this->getConfig(),
+            $this->getUtilEncodingService(),
         );
     }
 

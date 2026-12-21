@@ -18,16 +18,14 @@ use Generated\Shared\Transfer\QuoteTransfer;
 use Spryker\Service\Kernel\AbstractService;
 
 /**
- * {@inheritDoc}
- *
- * @api
- *
  * @method \SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceFactory getFactory()
  */
 class PunchoutGatewayService extends AbstractService implements PunchoutGatewayServiceInterface
 {
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function encodeCxml(CXml $cxml): string
     {
@@ -36,6 +34,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function decodeCxml(string $xml): CXml
     {
@@ -44,6 +44,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function buildCxmlPayload(PunchOutSetupResponse $payload): CXml
     {
@@ -52,6 +54,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function buildCxmlStatus(Status $status): CXml
     {
@@ -60,6 +64,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function buildCxmlPunchoutOrderMessage(QuoteTransfer $quoteTransfer): string
     {
@@ -70,6 +76,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function getSourceFieldSuggestions(): array
     {
@@ -78,6 +86,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function getSourceFieldSuggestionNames(): array
     {
@@ -86,6 +96,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function getSupportedCxmlFields(): array
     {
@@ -94,6 +106,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function getSupportedOciFields(): array
     {
@@ -102,6 +116,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
@@ -110,6 +126,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
@@ -118,6 +136,8 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
 
     /**
      * {@inheritDoc}
+     *
+     * @api
      */
     public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchoutSetupResponseTransfer): string
     {
