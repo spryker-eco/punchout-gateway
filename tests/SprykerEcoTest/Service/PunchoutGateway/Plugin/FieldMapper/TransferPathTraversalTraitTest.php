@@ -39,18 +39,6 @@ class TransferPathTraversalTraitTest extends Unit
         $this->assertSame('red', $result);
     }
 
-    public function testTraversePathReturnsNullWhenInputIsArrayAndKeyMissing(): void
-    {
-        // Arrange
-        $subject = $this->createTraitSubject();
-
-        // Act
-        $result = $subject->traversePath(['color' => 'red'], 'size');
-
-        // Assert
-        $this->assertNull($result);
-    }
-
     public function testTraversePathReturnsArrayValueWhenGetterReturnsArrayAndKeyExists(): void
     {
         // Arrange
@@ -64,19 +52,6 @@ class TransferPathTraversalTraitTest extends Unit
         $this->assertSame('red', $result);
     }
 
-    public function testTraversePathReturnsNullWhenGetterReturnsArrayAndKeyMissing(): void
-    {
-        // Arrange
-        $subject = $this->createTraitSubject();
-        $itemTransfer = (new ItemTransfer())->setConcreteAttributes(['color' => 'red']);
-
-        // Act
-        $result = $subject->traversePath($itemTransfer, 'concreteAttributes.size');
-
-        // Assert
-        $this->assertNull($result);
-    }
-
     public function testTraversePathReturnsArrayValueAndIgnoresRemainingSegmentsAfterArrayHit(): void
     {
         // Arrange
@@ -88,6 +63,31 @@ class TransferPathTraversalTraitTest extends Unit
 
         // Assert
         $this->assertSame('red', $result);
+    }
+
+    public function testTraversePathReturnsNullWhenInputIsArrayAndKeyMissing(): void
+    {
+        // Arrange
+        $subject = $this->createTraitSubject();
+
+        // Act
+        $result = $subject->traversePath(['color' => 'red'], 'size');
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testTraversePathReturnsNullWhenGetterReturnsArrayAndKeyMissing(): void
+    {
+        // Arrange
+        $subject = $this->createTraitSubject();
+        $itemTransfer = (new ItemTransfer())->setConcreteAttributes(['color' => 'red']);
+
+        // Act
+        $result = $subject->traversePath($itemTransfer, 'concreteAttributes.size');
+
+        // Assert
+        $this->assertNull($result);
     }
 
     protected function createTraitSubject(): object

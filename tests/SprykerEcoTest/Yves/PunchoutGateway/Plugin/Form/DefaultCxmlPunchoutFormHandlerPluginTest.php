@@ -36,41 +36,6 @@ class DefaultCxmlPunchoutFormHandlerPluginTest extends Unit
 {
     protected PunchoutGatewayYvesTester $tester;
 
-    public function testHandleReturnsNullWhenBrowserFormPostUrlMissing(): void
-    {
-        // Arrange
-        $plugin = new DefaultCxmlPunchoutFormHandlerPlugin();
-        $quoteTransfer = new QuoteTransfer();
-
-        // Act
-        $result = $plugin->handle($quoteTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
-    public function testHandleReturnsNullWhenCxmlPayloadIsEmpty(): void
-    {
-        // Arrange
-        $quoteTransfer = $this->buildQuoteWithSession('https://buyer.example.com/post');
-
-        $serviceMock = $this->createServiceWithCxmlPayload('');
-
-        $factoryMock = $this->createMock(PunchoutGatewayFactory::class);
-        $factoryMock->method('getPunchoutGatewayService')->willReturn($serviceMock);
-
-        $plugin = $this->getMockBuilder(DefaultCxmlPunchoutFormHandlerPlugin::class)
-            ->onlyMethods(['getFactory'])
-            ->getMock();
-        $plugin->method('getFactory')->willReturn($factoryMock);
-
-        // Act
-        $result = $plugin->handle($quoteTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
     public function testHandleReturnsFormDataTransferWhenPayloadPresent(): void
     {
         // Arrange
@@ -115,6 +80,41 @@ class DefaultCxmlPunchoutFormHandlerPluginTest extends Unit
             );
 
         $this->assertTrue($plugin->isApplicable($quoteTransfer));
+    }
+
+    public function testHandleReturnsNullWhenBrowserFormPostUrlMissing(): void
+    {
+        // Arrange
+        $plugin = new DefaultCxmlPunchoutFormHandlerPlugin();
+        $quoteTransfer = new QuoteTransfer();
+
+        // Act
+        $result = $plugin->handle($quoteTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testHandleReturnsNullWhenCxmlPayloadIsEmpty(): void
+    {
+        // Arrange
+        $quoteTransfer = $this->buildQuoteWithSession('https://buyer.example.com/post');
+
+        $serviceMock = $this->createServiceWithCxmlPayload('');
+
+        $factoryMock = $this->createMock(PunchoutGatewayFactory::class);
+        $factoryMock->method('getPunchoutGatewayService')->willReturn($serviceMock);
+
+        $plugin = $this->getMockBuilder(DefaultCxmlPunchoutFormHandlerPlugin::class)
+            ->onlyMethods(['getFactory'])
+            ->getMock();
+        $plugin->method('getFactory')->willReturn($factoryMock);
+
+        // Act
+        $result = $plugin->handle($quoteTransfer);
+
+        // Assert
+        $this->assertNull($result);
     }
 
     public function testisApplicableForNoncXmlRequest()

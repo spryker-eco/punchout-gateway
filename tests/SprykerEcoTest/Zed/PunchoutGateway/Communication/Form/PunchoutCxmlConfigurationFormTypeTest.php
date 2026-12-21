@@ -82,23 +82,6 @@ class PunchoutCxmlConfigurationFormTypeTest extends Unit
         $this->assertFalse($this->hasSenderIdentityAlreadyExistsError($form));
     }
 
-    public function testValidateSenderIdentityUniquenessWithDuplicateIdentityAddsError(): void
-    {
-        // Arrange
-        $identity = sprintf('cxml-identity-%s', uniqid());
-        $this->tester->havePunchoutConnection([
-            'fk_store' => $this->storeTransfer->getIdStore(),
-            'sender_identity' => $identity,
-        ]);
-        $form = $this->createCxmlConfigurationForm($this->buildFormOptions(isCxml: true));
-
-        // Act
-        $form->submit($this->buildFormData($identity));
-
-        // Assert
-        $this->assertTrue($this->hasSenderIdentityAlreadyExistsError($form));
-    }
-
     public function testValidateSenderIdentityUniquenessWithExcludedConnectionDoesNotAddError(): void
     {
         // Arrange
@@ -130,18 +113,6 @@ class PunchoutCxmlConfigurationFormTypeTest extends Unit
         $this->assertFalse($this->hasSharedSecretMandatoryError($form));
     }
 
-    public function testValidateSharedSecretMissingOnCreateAddsError(): void
-    {
-        // Arrange
-        $form = $this->createCxmlConfigurationForm($this->buildFormOptions(isCxml: true, isCreate: true));
-
-        // Act
-        $form->submit($this->buildFormData(sprintf('identity-%s', uniqid()), ''));
-
-        // Assert
-        $this->assertTrue($this->hasSharedSecretMandatoryError($form));
-    }
-
     public function testValidateSharedSecretMissingOnUpdateDoesNotAddError(): void
     {
         // Arrange
@@ -164,6 +135,35 @@ class PunchoutCxmlConfigurationFormTypeTest extends Unit
 
         // Assert
         $this->assertFalse($this->hasSharedSecretMandatoryError($form));
+    }
+
+    public function testValidateSenderIdentityUniquenessWithDuplicateIdentityAddsError(): void
+    {
+        // Arrange
+        $identity = sprintf('cxml-identity-%s', uniqid());
+        $this->tester->havePunchoutConnection([
+            'fk_store' => $this->storeTransfer->getIdStore(),
+            'sender_identity' => $identity,
+        ]);
+        $form = $this->createCxmlConfigurationForm($this->buildFormOptions(isCxml: true));
+
+        // Act
+        $form->submit($this->buildFormData($identity));
+
+        // Assert
+        $this->assertTrue($this->hasSenderIdentityAlreadyExistsError($form));
+    }
+
+    public function testValidateSharedSecretMissingOnCreateAddsError(): void
+    {
+        // Arrange
+        $form = $this->createCxmlConfigurationForm($this->buildFormOptions(isCxml: true, isCreate: true));
+
+        // Act
+        $form->submit($this->buildFormData(sprintf('identity-%s', uniqid()), ''));
+
+        // Assert
+        $this->assertTrue($this->hasSharedSecretMandatoryError($form));
     }
 
     protected function createCxmlConfigurationForm(array $options = []): FormInterface

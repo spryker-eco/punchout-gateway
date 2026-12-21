@@ -52,22 +52,22 @@ class MappingCollectionValidatorTest extends Unit
         $this->validator->validate($event, static::COLLECTION_NAME, static::KEY_FIELD, static::MESSAGE);
     }
 
-    public function testValidateWithDuplicateKeyValueAddsErrorToSecondRow(): void
+    public function testValidateWithEmptyKeyValueSkipsRow(): void
     {
         // Arrange
-        $row1 = $this->buildRowMock('sku', expectsError: false);
-        $row2 = $this->buildRowMock('sku', expectsError: true);
+        $row1 = $this->buildRowMock('', expectsError: false);
+        $row2 = $this->buildRowMock('', expectsError: false);
         $event = $this->buildEvent([$row1, $row2]);
 
         // Act
         $this->validator->validate($event, static::COLLECTION_NAME, static::KEY_FIELD, static::MESSAGE);
     }
 
-    public function testValidateWithEmptyKeyValueSkipsRow(): void
+    public function testValidateWithDuplicateKeyValueAddsErrorToSecondRow(): void
     {
         // Arrange
-        $row1 = $this->buildRowMock('', expectsError: false);
-        $row2 = $this->buildRowMock('', expectsError: false);
+        $row1 = $this->buildRowMock('sku', expectsError: false);
+        $row2 = $this->buildRowMock('sku', expectsError: true);
         $event = $this->buildEvent([$row1, $row2]);
 
         // Act

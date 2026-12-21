@@ -143,31 +143,6 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertSame(static::CUSTOM_DTD_URI, $cxml->dtdUri);
     }
 
-    public function testDecodeCxmlThrowsOnEmptyString(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot deserialize empty string');
-
-        $this->createService()->decodeCxml('');
-    }
-
-    public function testDecodeCxmlThrowsOnWhitespaceOnlyString(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot deserialize empty string');
-
-        $this->createService()->decodeCxml('   ');
-    }
-
-    public function testDecodeCxmlThrowsOnMalformedXml(): void
-    {
-        $this->expectException(Exception::class);
-
-        $this->createService()->decodeCxml('<not-valid-cxml>broken<</not-valid-cxml>');
-    }
-
-    // buildCxmlPayload
-
     public function testBuildCxmlPayloadDelegatesToBuilder(): void
     {
         $payload = new PunchOutSetupResponse(new Url(static::RETURN_URL));
@@ -198,6 +173,8 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertNull($cxml->request);
         $this->assertNull($cxml->message);
     }
+
+    // buildCxmlPayload
 
     public function testBuildCxmlPayloadSetsDefaultOkStatus(): void
     {
@@ -251,8 +228,6 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertNotSame($cxml1->payloadId, $cxml2->payloadId);
     }
 
-    // buildCxmlStatus
-
     public function testBuildCxmlStatusDelegatesToBuilder(): void
     {
         $status = new Status();
@@ -289,6 +264,8 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertSame('boom', $cxml->response->status->message);
     }
 
+    // buildCxmlStatus
+
     public function testBuildCxmlStatusPopulatesPayloadIdAndTimestamp(): void
     {
         $cxml = $this->createService()->buildCxmlStatus(new Status());
@@ -321,8 +298,6 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertNotSame($cxml1->payloadId, $cxml2->payloadId);
     }
 
-    // Roundtrip
-
     public function testEncodeThenDecodePreservesStatusCxml(): void
     {
         $service = $this->createService();
@@ -334,6 +309,31 @@ class PunchoutGatewayServiceTest extends Unit
         $this->assertSame(201, $decoded->response->status->code);
         $this->assertSame('Created', $decoded->response->status->text);
         $this->assertInstanceOf(DateTimeInterface::class, $decoded->timestamp);
+    }
+
+    public function testDecodeCxmlThrowsOnEmptyString(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Cannot deserialize empty string');
+
+        $this->createService()->decodeCxml('');
+    }
+
+    public function testDecodeCxmlThrowsOnWhitespaceOnlyString(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Cannot deserialize empty string');
+
+        $this->createService()->decodeCxml('   ');
+    }
+
+    // Roundtrip
+
+    public function testDecodeCxmlThrowsOnMalformedXml(): void
+    {
+        $this->expectException(Exception::class);
+
+        $this->createService()->decodeCxml('<not-valid-cxml>broken<</not-valid-cxml>');
     }
 
     protected function createService(): PunchoutGatewayService

@@ -48,42 +48,6 @@ class OciFormDataMapperTest extends Unit
 
     protected const int ITEM_QUANTITY = 2;
 
-    public function testMapOciFormDataReturnsNullWhenNoPunchoutSession(): void
-    {
-        $quote = (new QuoteTransfer())
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2));
-
-        $this->assertNull($this->createMapper()->mapOciFormData($quote));
-    }
-
-    public function testMapOciFormDataReturnsNullWhenNoBrowserFormPostUrl(): void
-    {
-        $quote = (new QuoteTransfer())
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
-            ->setPunchoutSession(
-                (new PunchoutSessionTransfer())
-                    ->setPunchoutData(
-                        (new PunchoutSessionDataTransfer())
-                            ->setOciLoginRequest(new PunchoutOciLoginRequestTransfer()),
-                    ),
-            );
-
-        $this->assertNull($this->createMapper()->mapOciFormData($quote));
-    }
-
-    public function testMapOciFormDataReturnsNullWhenNoOciLoginRequest(): void
-    {
-        $quote = (new QuoteTransfer())
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
-            ->setPunchoutSession(
-                (new PunchoutSessionTransfer())
-                    ->setBrowserFormPostUrl(static::ACTION_URL)
-                    ->setPunchoutData(new PunchoutSessionDataTransfer()),
-            );
-
-        $this->assertNull($this->createMapper()->mapOciFormData($quote));
-    }
-
     public function testAllRequiredFieldsPresentWithDefaultMapping(): void
     {
         $result = $this->createMapper()->mapOciFormData($this->buildQuote());
@@ -229,6 +193,42 @@ class OciFormDataMapperTest extends Unit
         )->getFields();
 
         $this->assertSame('prefix_' . static::ITEM_SKU . '_suffix', $fields['NEW_ITEM-CUST_FIELD1[1]']);
+    }
+
+    public function testMapOciFormDataReturnsNullWhenNoPunchoutSession(): void
+    {
+        $quote = (new QuoteTransfer())
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2));
+
+        $this->assertNull($this->createMapper()->mapOciFormData($quote));
+    }
+
+    public function testMapOciFormDataReturnsNullWhenNoBrowserFormPostUrl(): void
+    {
+        $quote = (new QuoteTransfer())
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
+            ->setPunchoutSession(
+                (new PunchoutSessionTransfer())
+                    ->setPunchoutData(
+                        (new PunchoutSessionDataTransfer())
+                            ->setOciLoginRequest(new PunchoutOciLoginRequestTransfer()),
+                    ),
+            );
+
+        $this->assertNull($this->createMapper()->mapOciFormData($quote));
+    }
+
+    public function testMapOciFormDataReturnsNullWhenNoOciLoginRequest(): void
+    {
+        $quote = (new QuoteTransfer())
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
+            ->setPunchoutSession(
+                (new PunchoutSessionTransfer())
+                    ->setBrowserFormPostUrl(static::ACTION_URL)
+                    ->setPunchoutData(new PunchoutSessionDataTransfer()),
+            );
+
+        $this->assertNull($this->createMapper()->mapOciFormData($quote));
     }
 
     protected function createMapper(?PunchoutGatewayConfig $config = null): OciFormDataMapper
