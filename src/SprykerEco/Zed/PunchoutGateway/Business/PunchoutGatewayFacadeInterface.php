@@ -123,6 +123,11 @@ interface PunchoutGatewayFacadeInterface
      * - Persists punchout session linked to the quote.
      * - Builds and returns the cXML response.
      * - Returns an error response if authentication or customer resolution fails.
+     * - Returns the error response for an unknown connection when `connection.isApi` differs from `isApiRequest`. A missing `isApiRequest` reads as `false`.
+     * - Returns the error response for an unknown connection when a Storefront API connection has no `frontendStartUrl`.
+     * - Storefront API connection: `startPageUrl` is `{frontendStartUrl}?session={token}`. The session token validity is `getStorefrontApiSessionTokenValidityInSeconds()`.
+     * - Storefront API connection: returns an error response when `startPageUrl` does not start with `frontendStartUrl` after the processor plugin.
+     * - Yves connection: `startPageUrl` is `/punchout-cxml-start?session={token}`. The session token validity is `getSessionTokenValidityInSeconds()`.
      *
      * @api
      */
@@ -136,8 +141,13 @@ interface PunchoutGatewayFacadeInterface
      * - Resolves customer via customer resolver plugins.
      * - Builds quote for the punchout session.
      * - Persists punchout session linked to the quote.
-     * - Returns a response with startPageUrl for redirect.
+     * - Returns a response with redirectUrl for redirect.
      * - Returns an error response if authentication or customer resolution fails.
+     * - Returns `ERROR_CONNECTION_NOT_FOUND` when `connection.isApi` differs from `isApiRequest`. A missing `isApiRequest` reads as `false`.
+     * - Returns `ERROR_CONNECTION_NOT_FOUND` when a Storefront API connection has no `frontendStartUrl`.
+     * - Generates a session token and `validTo` for the session: `getSessionTokenLength()` characters, validity `getStorefrontApiSessionTokenValidityInSeconds()` (Storefront API) or `getSessionTokenValidityInSeconds()` (Yves).
+     * - Storefront API connection: `redirectUrl` is `{frontendStartUrl}?session={token}`. Returns an error response when the session has no token after the processor plugin.
+     * - Yves connection: `redirectUrl` is `PunchoutGatewayConfig::getOciDefaultStartUrl()`.
      *
      * @api
      */
@@ -152,6 +162,8 @@ interface PunchoutGatewayFacadeInterface
      * - Validates the associated connection is active.
      * - Resolves the customer by ID from the session.
      * - Resolves the store name from the connection.
+     * - Returns isSuccess=false with errorMessage when the session belongs to a Storefront API connection or is not a cXML session.
+     * - Logs only the first 6 characters of an unknown or expired token.
      * - Returns isSuccess=false with errorMessage if any validation fails.
      *
      * @api

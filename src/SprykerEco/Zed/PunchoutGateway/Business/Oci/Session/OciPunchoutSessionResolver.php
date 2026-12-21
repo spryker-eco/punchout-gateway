@@ -14,6 +14,7 @@ use Generated\Shared\Transfer\PunchoutSetupRequestTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionTokenGeneratorInterface;
 
 class OciPunchoutSessionResolver implements OciPunchoutSessionResolverInterface
 {
@@ -21,6 +22,7 @@ class OciPunchoutSessionResolver implements OciPunchoutSessionResolverInterface
 
     public function __construct(
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected SessionTokenGeneratorInterface $sessionTokenGenerator,
     ) {
     }
 
@@ -42,6 +44,9 @@ class OciPunchoutSessionResolver implements OciPunchoutSessionResolverInterface
 
         $punchoutSessionTransfer->getPunchoutData()->setOciLoginRequest($setupRequestTransfer->getOciLoginRequest());
 
-        return $punchoutSessionTransfer;
+        return $this->sessionTokenGenerator->addSessionToken(
+            $punchoutSessionTransfer,
+            (bool)$setupRequestTransfer->getConnection()?->getIsApi(),
+        );
     }
 }

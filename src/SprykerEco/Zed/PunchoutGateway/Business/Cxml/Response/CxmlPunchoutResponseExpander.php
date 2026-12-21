@@ -12,10 +12,14 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Cxml\Response;
 use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
-use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlResolverInterface;
 
 class CxmlPunchoutResponseExpander implements CxmlPunchoutResponseExpanderInterface
 {
+    public function __construct(protected StartUrlResolverInterface $startUrlResolver)
+    {
+    }
+
     public function expand(
         PunchoutSessionTransfer $punchoutSessionTransfer,
         PunchoutSetupResponseTransfer $responseTransfer,
@@ -23,9 +27,7 @@ class CxmlPunchoutResponseExpander implements CxmlPunchoutResponseExpanderInterf
     ): PunchoutSetupResponseTransfer {
         $responseTransfer->setPayloadId($punchoutCxmlSetupRequestTransfer->getPayloadId());
         $responseTransfer->setTimestamp($punchoutCxmlSetupRequestTransfer->getTimestamp());
-        $responseTransfer->setStartPageUrl(
-            sprintf(PunchoutGatewayConfig::CXML_SESSION_START_URL, $punchoutSessionTransfer->getSessionToken()),
-        );
+        $responseTransfer->setStartPageUrl($this->startUrlResolver->resolveCxmlStartPageUrl($punchoutSessionTransfer));
 
         return $responseTransfer;
     }

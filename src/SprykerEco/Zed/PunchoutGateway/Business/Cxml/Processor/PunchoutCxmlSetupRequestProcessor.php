@@ -17,9 +17,11 @@ use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\Channel\ConnectionChannelValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Model\ProcessorPluginResolverInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreatorInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Dependency\Plugin\PunchoutCxmlProcessorPluginInterface;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterface;
 use Throwable;
@@ -39,6 +41,8 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
         protected ProcessorPluginResolverInterface $processorPluginResolver,
         protected PunchoutLoggerInterface $punchoutLogger,
         protected PunchoutGatewayRepositoryInterface $repository,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
+        protected StartUrlValidatorInterface $startUrlValidator,
     ) {
     }
 
@@ -80,6 +84,19 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
             );
         }
 
+        $channelErrorMessage = $this->connectionChannelValidator->validateConnectionChannel(
+            $connectionTransfer,
+            $punchoutCxmlSetupRequestTransfer->getIsApiRequest(),
+        );
+
+        if ($channelErrorMessage !== null) {
+            $this->punchoutLogger->logAuthenticationFailure($senderIdentity, $channelErrorMessage);
+
+            return $this->createErrorResponse(
+                PunchoutGatewayConfig::ERROR_CONNECTION_NOT_FOUND,
+            );
+        }
+
         $this->punchoutLogger->logConnectionFound($connectionTransfer);
 
         /** @var \SprykerEco\Zed\PunchoutGateway\Dependency\Plugin\PunchoutCxmlProcessorPluginInterface $processorPlugin */
@@ -99,9 +116,7 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
 
         $setupRequestTransfer = $this->buildSetupRequest($punchoutCxmlSetupRequestTransfer, $connectionTransfer);
 
-        $connectionTransfer = $processorPlugin->authenticate($setupRequestTransfer);
-
-        if ($connectionTransfer === null) {
+        if ($processorPlugin->authenticate($setupRequestTransfer) === null) {
             $this->punchoutLogger->logAuthenticationFailure($senderIdentity, PunchoutGatewayConfig::ERROR_AUTHENTICATION_FAILED);
 
             return $this->createErrorResponse(
@@ -138,6 +153,16 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
         $responseTransfer = $this->createSuccessResponse();
 
         $responseTransfer = $processorPlugin->expandResponse($punchoutSessionTransfer, $responseTransfer, $punchoutCxmlSetupRequestTransfer);
+
+        if ($connectionTransfer->getIsApi() && !$this->startUrlValidator->isFrontendStartUrl($connectionTransfer, $responseTransfer->getStartPageUrl())) {
+            $this->punchoutLogger->logGenericErrorMessage(PunchoutGatewayConfig::ERROR_START_URL_INVALID, [
+                PunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => $processorPlugin::class,
+            ]);
+
+            return $this->createErrorResponse(
+                PunchoutGatewayConfig::ERROR_SESSION_CREATION_FAILED,
+            );
+        }
 
         $this->punchoutLogger->logResponseGenerated($responseTransfer);
 

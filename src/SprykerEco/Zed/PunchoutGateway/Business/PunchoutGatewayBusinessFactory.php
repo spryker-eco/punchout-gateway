@@ -20,6 +20,8 @@ use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\NullPunchoutLogger;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLogger;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\Channel\ConnectionChannelValidator;
+use SprykerEco\Zed\PunchoutGateway\Business\Channel\ConnectionChannelValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Cxml\Authenticator\PunchoutCxmlAuthenticator;
 use SprykerEco\Zed\PunchoutGateway\Business\Cxml\Authenticator\PunchoutCxmlAuthenticatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Cxml\Customer\CxmlCustomerResolver;
@@ -58,6 +60,12 @@ use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreator;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreator;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreatorInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionTokenGenerator;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionTokenGeneratorInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlResolver;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlResolverInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlValidator;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayDependencyProvider;
 
 /**
@@ -96,6 +104,8 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
             $this->getRepository(),
+            $this->createConnectionChannelValidator(),
+            $this->createStartUrlValidator(),
         );
     }
 
@@ -107,7 +117,8 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
             $this->getRepository(),
-            $this->getConfig(),
+            $this->createConnectionChannelValidator(),
+            $this->createStartUrlResolver(),
         );
     }
 
@@ -119,7 +130,33 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->getPunchoutLogger(),
             $this->getRepository(),
             $this->getConfig(),
+            $this->createConnectionChannelValidator(),
         );
+    }
+
+    public function createSessionTokenGenerator(): SessionTokenGeneratorInterface
+    {
+        return new SessionTokenGenerator(
+            $this->getConfig(),
+        );
+    }
+
+    public function createConnectionChannelValidator(): ConnectionChannelValidatorInterface
+    {
+        return new ConnectionChannelValidator();
+    }
+
+    public function createStartUrlResolver(): StartUrlResolverInterface
+    {
+        return new StartUrlResolver(
+            $this->getRepository(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createStartUrlValidator(): StartUrlValidatorInterface
+    {
+        return new StartUrlValidator();
     }
 
     public function createPunchoutOciAuthenticator(): PunchoutOciAuthenticatorInterface
@@ -162,13 +199,15 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     public function createCxmlPunchoutSessionResolver(): CxmlPunchoutSessionResolverInterface
     {
         return new CxmlPunchoutSessionResolver(
-            $this->getConfig(),
+            $this->createSessionTokenGenerator(),
         );
     }
 
     public function createCxmlPunchoutResponseExpander(): CxmlPunchoutResponseExpanderInterface
     {
-        return new CxmlPunchoutResponseExpander();
+        return new CxmlPunchoutResponseExpander(
+            $this->createStartUrlResolver(),
+        );
     }
 
     public function createCxmlPunchoutQuoteFinder(): CxmlPunchoutQuoteFinderInterface
@@ -189,6 +228,7 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     {
         return new OciPunchoutSessionResolver(
             $this->getPunchoutLogger(),
+            $this->createSessionTokenGenerator(),
         );
     }
 

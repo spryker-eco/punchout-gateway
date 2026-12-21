@@ -34,6 +34,7 @@ class OciController extends AbstractController
         $punchoutOciLoginRequestTransfer->setFormMethod($request->getMethod());
         $punchoutOciLoginRequestTransfer->setFormData($request->request->all());
         $punchoutOciLoginRequestTransfer->setRequestUrl($request->getPathInfo());
+        $punchoutOciLoginRequestTransfer->setIsApiRequest(false);
 
         $sessionStartResponseTransfer = $this->getFactory()
             ->getPunchoutGatewayClient()
