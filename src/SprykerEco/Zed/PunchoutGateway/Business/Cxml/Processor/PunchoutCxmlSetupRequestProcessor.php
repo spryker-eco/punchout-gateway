@@ -40,9 +40,9 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
         protected SessionCreatorInterface $sessionCreator,
         protected ProcessorPluginResolverInterface $processorPluginResolver,
         protected PunchoutLoggerInterface $punchoutLogger,
-        protected PunchoutGatewayRepositoryInterface $repository,
         protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected StartUrlValidatorInterface $startUrlValidator,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

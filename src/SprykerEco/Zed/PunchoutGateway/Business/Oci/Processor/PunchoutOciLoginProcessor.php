@@ -34,9 +34,9 @@ class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
         protected SessionCreatorInterface $sessionCreator,
         protected ProcessorPluginResolverInterface $processorPluginResolver,
         protected PunchoutLoggerInterface $punchoutLogger,
-        protected PunchoutGatewayRepositoryInterface $repository,
         protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected StartUrlResolverInterface $startUrlResolver,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

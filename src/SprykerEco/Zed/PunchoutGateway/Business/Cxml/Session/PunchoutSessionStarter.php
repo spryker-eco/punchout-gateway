@@ -22,7 +22,7 @@ use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 
 class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 {
-    protected const string ERROR_SESSION_INVALID = 'Punchout session is invalid or expired';
+    protected const string ERROR_SESSION_INVALID = 'PunchOut session is invalid or expired';
 
     protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer of the cXML session was not found.';
 
@@ -32,9 +32,9 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
         protected CustomerFacadeInterface $customerFacade,
         protected QuoteFacadeInterface $quoteFacade,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected PunchoutGatewayRepositoryInterface $repository,
         protected PunchoutGatewayConfig $config,
-        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
     ) {
     }
 

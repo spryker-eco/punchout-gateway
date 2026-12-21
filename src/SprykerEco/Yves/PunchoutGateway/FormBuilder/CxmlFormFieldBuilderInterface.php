@@ -16,7 +16,7 @@ interface CxmlFormFieldBuilderInterface
 {
     /**
      * Specification:
-     * - Builds cXML form data from the quote transfer's punchout session.
+     * - Builds cXML form data from the quote transfer's PunchOut session.
      * - Returns null when the action URL or cXML payload is missing.
      *
      * @api

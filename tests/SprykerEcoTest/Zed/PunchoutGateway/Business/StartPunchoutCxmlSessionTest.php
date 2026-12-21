@@ -50,7 +50,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithUnknownTokenLogsOnlyTheTokenPrefix(): void
@@ -93,7 +93,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithInactiveConnectionReturnsError(): void
@@ -113,7 +113,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithSessionOfStorefrontApiConnectionReturnsError(): void
@@ -126,7 +126,7 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         // Assert
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithOciSessionReturnsError(): void
@@ -142,7 +142,7 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         // Assert
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithQuoteReturnsSuccessfulResponse(): void

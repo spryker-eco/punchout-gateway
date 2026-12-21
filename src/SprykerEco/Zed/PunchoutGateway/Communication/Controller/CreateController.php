@@ -73,7 +73,7 @@ class CreateController extends AbstractController
         try {
             $punchoutConnectionTransfer = $this->getFacade()->createPunchoutConnection($punchoutConnectionTransfer);
 
-            $this->addSuccessMessage('Punchout connection created successfully.');
+            $this->addSuccessMessage('PunchOut connection created successfully.');
 
             return $this->redirectResponse(sprintf(
                 '%s?%s=%d',
@@ -82,9 +82,9 @@ class CreateController extends AbstractController
                 $punchoutConnectionTransfer->getIdPunchoutConnectionOrFail(),
             ));
         } catch (PropelException | RuntimeException $e) {
-            $this->addErrorMessage('Punchout connection was not saved, check the logs.');
+            $this->addErrorMessage('PunchOut connection was not saved, check the logs.');
             $this->getLogger()->error(
-                'Punchout connection was not saved, check the logs.',
+                'PunchOut connection was not saved, check the logs.',
                 [
                     'exception' => $e,
                     'previousException' => $e->getPrevious(),

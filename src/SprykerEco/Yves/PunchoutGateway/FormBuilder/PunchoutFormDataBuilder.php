@@ -20,8 +20,8 @@ class PunchoutFormDataBuilder implements PunchoutFormDataBuilderInterface
      * @param array<\SprykerEco\Yves\PunchoutGateway\Plugin\Form\PunchoutFormHandlerPluginInterface> $punchoutFormHandlerPlugins
      */
     public function __construct(
+        protected PunchoutLoggerInterface $punchoutLogger,
         protected array $punchoutFormHandlerPlugins,
-        protected PunchoutLoggerInterface $punchoutLogger
     ) {
     }
 

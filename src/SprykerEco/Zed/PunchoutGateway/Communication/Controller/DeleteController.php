@@ -36,8 +36,8 @@ class DeleteController extends AbstractController
 
             $this->addSuccessMessage(
                 $result
-                ? 'Punchout connection deleted.'
-                : 'Punchout connection was not deleted.',
+                ? 'PunchOut connection deleted.'
+                : 'PunchOut connection was not deleted.',
             );
         } catch (InvalidIdException) {
         }

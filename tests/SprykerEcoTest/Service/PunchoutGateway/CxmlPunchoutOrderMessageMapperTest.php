@@ -220,13 +220,13 @@ class CxmlPunchoutOrderMessageMapperTest extends Unit
         return new CxmlPunchoutOrderMessageMapper(
             new CxmlEncoder(Serializer::create()),
             new PunchoutLogger(),
-            new PunchoutGatewayConfig(),
             new MappingFieldResolver(
                 new FieldValueResolver(
-                    ['item' => new ItemTransferFieldMapperPlugin()],
                     new PunchoutLogger(),
+                    ['item' => new ItemTransferFieldMapperPlugin()],
                 ),
             ),
+            new PunchoutGatewayConfig(),
         );
     }
 
@@ -268,13 +268,13 @@ class CxmlPunchoutOrderMessageMapperTest extends Unit
         return new CxmlPunchoutOrderMessageMapper(
             new CxmlEncoder(Serializer::create()),
             $logger ?? new PunchoutLogger(),
-            new PunchoutGatewayConfig(),
             new MappingFieldResolver(
                 new FieldValueResolver(
-                    [],
                     $logger ?? new PunchoutLogger(),
+                    [],
                 ),
             ),
+            new PunchoutGatewayConfig(),
         );
     }
 
