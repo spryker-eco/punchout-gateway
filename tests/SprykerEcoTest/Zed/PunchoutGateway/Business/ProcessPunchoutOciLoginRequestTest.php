@@ -157,7 +157,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Request HTTP method is wrong.', $responseTransfer->getErrorMessage());
+        $this->assertSame('OCI login request HTTP method is wrong.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithNoMatchingConnectionReturnsError(): void
@@ -167,7 +167,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('No active connection was found.', $responseTransfer->getErrorMessage());
+        $this->assertSame('No active PunchOut connection was found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithInactiveConnectionReturnsError(): void
@@ -181,7 +181,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('No active connection was found.', $responseTransfer->getErrorMessage());
+        $this->assertSame('No active PunchOut connection was found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithWrongRequestUrlReturnsError(): void
@@ -196,7 +196,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('No active connection was found.', $responseTransfer->getErrorMessage());
+        $this->assertSame('No active PunchOut connection was found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithMissingUsernameInFormDataReturnsError(): void
@@ -216,7 +216,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithMissingPasswordInFormDataReturnsError(): void
@@ -238,7 +238,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithNonExistentUsernameReturnsError(): void
@@ -256,7 +256,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithWrongPasswordReturnsError(): void
@@ -280,7 +280,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithCredentialBelongingToDifferentConnectionReturnsError(): void
@@ -310,7 +310,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithMissingHookUrlReturnsError(): void
@@ -337,7 +337,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Session creation failed.', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session creation failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessOciLoginRequestWithNonHttpsHookUrlReturnsError(): void
@@ -365,7 +365,7 @@ class ProcessPunchoutOciLoginRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Session creation failed.', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session creation failed.', $responseTransfer->getErrorMessage());
     }
 
     protected function buildOciLoginRequestTransfer(string $requestUrl, array $formData = []): PunchoutOciLoginRequestTransfer

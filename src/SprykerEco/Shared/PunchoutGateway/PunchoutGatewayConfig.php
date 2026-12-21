@@ -29,43 +29,45 @@ interface PunchoutGatewayConfig
 
     public const string OCI_HOOK_URL_FIELD = 'HOOK_URL';
 
-    public const string ERROR_QUOTE_WAS_NOT_CREATED = 'Failed to create a cart for the session.';
+    public const string ERROR_QUOTE_WAS_NOT_CREATED = 'Failed to create a cart for the PunchOut session.';
 
-    public const string ERROR_CUSTOMER_NOT_RESOLVED = 'Customer could not be resolved';
+    public const string ERROR_CUSTOMER_NOT_RESOLVED = 'Customer of the PunchOut session was not found.';
 
-    public const string ERROR_CUSTOMER_ID_IS_NULL = 'Customer ID is null.';
+    public const string ERROR_CUSTOMER_ID_IS_NULL = 'The PunchOut credential has no customer ID.';
 
-    public const string ERROR_VALIDATION_FAILED = 'Invalid setup request call';
+    public const string ERROR_SESSION_CUSTOMER_ID_IS_NULL = 'The PunchOut session has no customer ID.';
 
-    public const string ERROR_UNSUPPORTED_OPERATION = 'Not supported operation was requested.';
+    public const string ERROR_VALIDATION_FAILED = 'Invalid cXML setup request call.';
 
-    public const string ERROR_AUTHENTICATION_FAILED = 'Authentication failed';
+    public const string ERROR_UNSUPPORTED_OPERATION = 'Not supported cXML operation was requested.';
 
-    public const string ERROR_SESSION_NOT_FOUND = 'Valid session was not found.';
+    public const string ERROR_AUTHENTICATION_FAILED = 'PunchOut authentication failed.';
 
-    public const string ERROR_QUOTE_NOT_FOUND_FOR_SESSION = 'Quote was not found for this session.';
+    public const string ERROR_SESSION_NOT_FOUND = 'Valid PunchOut session was not found.';
+
+    public const string ERROR_QUOTE_NOT_FOUND_FOR_SESSION = 'Quote was not found for this PunchOut session.';
 
     public const string ERROR_MISSING_CXML_SETUP_REQUEST = 'PunchoutSession must carry punchoutData.cxmlSetupRequest to build PunchOutOrderMessage.';
 
-    public const string ERROR_OCI_FORM_DATA_INVALID = 'Form data is missing or wrong';
+    public const string ERROR_OCI_FORM_DATA_INVALID = 'OCI login form data is missing or wrong.';
 
-    public const string ERROR_FORM_PLUGIN_NOT_FOUND = 'Form builder is failed to find a plugin for the quote.';
+    public const string ERROR_FORM_PLUGIN_NOT_FOUND = 'Cart transfer-back form builder failed to find a plugin for the quote.';
 
     public const string ERROR_FIELD_MAPPING_MISSING_DOT_SEPARATOR = 'Field mapping expression "%s" is missing a dot separator.';
 
     public const string ERROR_FIELD_MAPPER_PLUGIN_NOT_REGISTERED = 'Field mapper plugin "%s" is not registered.';
 
-    public const string ERROR_CONNECTION_NOT_FOUND = 'No active connection was found.';
+    public const string ERROR_CONNECTION_NOT_FOUND = 'No active PunchOut connection was found.';
 
-    public const string ERROR_CONNECTION_WRONG_METHOD = 'Request HTTP method is wrong.';
+    public const string ERROR_CONNECTION_WRONG_METHOD = 'OCI login request HTTP method is wrong.';
 
-    public const string ERROR_SESSION_CREATION_FAILED = 'Session creation failed.';
+    public const string ERROR_SESSION_CREATION_FAILED = 'PunchOut session creation failed.';
 
-    public const string ERROR_CONNECTION_CHANNEL_MISMATCH = 'The isApi flag of the connection does not match the request channel.';
+    public const string ERROR_CONNECTION_CHANNEL_MISMATCH = 'The isApi flag of the PunchOut connection does not match the request channel.';
 
-    public const string ERROR_FRONTEND_START_URL_MISSING = 'The Storefront API connection has no frontend start URL.';
+    public const string ERROR_FRONTEND_START_URL_MISSING = 'The Storefront API PunchOut connection has no frontend start URL.';
 
-    public const string ERROR_START_URL_INVALID = 'After the processor plugin, the start URL does not point to the frontend start URL, or the session has no token.';
+    public const string ERROR_START_URL_INVALID = 'After the processor plugin, the start URL does not point to the frontend start URL, or the PunchOut session has no token.';
 
     public const string DEFAULT_CXML_CREDENTIAL_DOMAIN = 'DUNS';
 
