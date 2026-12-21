@@ -205,17 +205,6 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertSame($connectionTransfer->getIdPunchoutConnection(), $result->getIdPunchoutConnection());
     }
 
-    public function testFindPunchoutConnectionByIdReturnsNullWhenNotFound(): void
-    {
-        $result = (new PunchoutGatewayRepository())->findPunchoutConnectionById(static::NON_EXISTENT_ID);
-
-        $this->assertNull($result);
-    }
-
-    // -------------------------------------------------------------------------
-    // getPunchoutCredentialCollection
-    // -------------------------------------------------------------------------
-
     public function testGetPunchoutCredentialCollectionReturnsCredentialsForConnection(): void
     {
         $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
@@ -238,6 +227,10 @@ class PunchoutGatewayRepositoryTest extends Unit
 
         $this->assertContains($credentialTransfer->getIdPunchoutCredential(), $ids);
     }
+
+    // -------------------------------------------------------------------------
+    // getPunchoutCredentialCollection
+    // -------------------------------------------------------------------------
 
     public function testGetPunchoutCredentialCollectionRespectsLimit(): void
     {
@@ -369,10 +362,6 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertContains($credentialTransfer->getIdPunchoutCredential(), $ids);
     }
 
-    // -------------------------------------------------------------------------
-    // findPunchoutCredentialById
-    // -------------------------------------------------------------------------
-
     public function testFindPunchoutCredentialByIdReturnsTransferWhenFound(): void
     {
         $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
@@ -391,15 +380,8 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertSame($credentialTransfer->getIdPunchoutCredential(), $result->getIdPunchoutCredential());
     }
 
-    public function testFindPunchoutCredentialByIdReturnsNullWhenNotFound(): void
-    {
-        $result = (new PunchoutGatewayRepository())->findPunchoutCredentialById(static::NON_EXISTENT_ID);
-
-        $this->assertNull($result);
-    }
-
     // -------------------------------------------------------------------------
-    // findCxmlConnectionBySenderIdentity
+    // findPunchoutCredentialById
     // -------------------------------------------------------------------------
 
     public function testFindCxmlConnectionBySenderIdentityReturnsConnectionWhenFound(): void
@@ -417,32 +399,6 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertNotNull($result);
         $this->assertSame($connectionTransfer->getIdPunchoutConnection(), $result->getIdPunchoutConnection());
     }
-
-    public function testFindCxmlConnectionBySenderIdentityReturnsNullForOciProtocol(): void
-    {
-        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
-        $senderIdentity = sprintf('OciSender_%s', uniqid());
-        $this->tester->havePunchoutConnection([
-            'fk_store' => $storeTransfer->getIdStoreOrFail(),
-            'sender_identity' => $senderIdentity,
-            'protocol_type' => 'oci',
-        ]);
-
-        $result = (new PunchoutGatewayRepository())->findCxmlConnectionBySenderIdentity($senderIdentity);
-
-        $this->assertNull($result);
-    }
-
-    public function testFindCxmlConnectionBySenderIdentityReturnsNullWhenNotFound(): void
-    {
-        $result = (new PunchoutGatewayRepository())->findCxmlConnectionBySenderIdentity('non-existent-identity-' . uniqid());
-
-        $this->assertNull($result);
-    }
-
-    // -------------------------------------------------------------------------
-    // findActiveCredentialByUsernameAndConnection
-    // -------------------------------------------------------------------------
 
     public function testFindActiveCredentialByUsernameAndConnectionReturnsCredentialWhenActive(): void
     {
@@ -464,6 +420,143 @@ class PunchoutGatewayRepositoryTest extends Unit
 
         $this->assertNotNull($result);
         $this->assertSame($credentialTransfer->getIdPunchoutCredential(), $result->getIdPunchoutCredential());
+    }
+
+    // -------------------------------------------------------------------------
+    // findCxmlConnectionBySenderIdentity
+    // -------------------------------------------------------------------------
+
+    public function testFindPunchoutSessionByIdQuoteReturnsSessionWhenConnectionIsActive(): void
+    {
+        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
+        $connectionTransfer = $this->tester->havePunchoutConnection([
+            'fk_store' => $storeTransfer->getIdStoreOrFail(),
+            'is_active' => true,
+        ]);
+        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
+        $sessionTransfer = $this->tester->havePunchoutSession([
+            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
+        ]);
+
+        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByIdQuote(
+            $quoteTransfer->getIdQuoteOrFail(),
+        );
+
+        $this->assertNotNull($result);
+        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
+    }
+
+    public function testFindPunchoutSessionByBuyerCookieReturnsSessionWhenFound(): void
+    {
+        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
+        $connectionTransfer = $this->tester->havePunchoutConnection([
+            'fk_store' => $storeTransfer->getIdStoreOrFail(),
+        ]);
+        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
+        $buyerCookie = sprintf('cookie_%s', uniqid());
+        $sessionTransfer = $this->tester->havePunchoutSession([
+            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
+            'buyer_cookie' => $buyerCookie,
+        ]);
+
+        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByBuyerCookie($buyerCookie);
+
+        $this->assertNotNull($result);
+        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
+    }
+
+    public function testFindValidPunchoutSessionByTokenReturnsSessionWithFutureValidTo(): void
+    {
+        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
+        $connectionTransfer = $this->tester->havePunchoutConnection([
+            'fk_store' => $storeTransfer->getIdStoreOrFail(),
+            'is_active' => true,
+        ]);
+        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
+        $sessionToken = bin2hex(random_bytes(16));
+        $sessionTransfer = $this->tester->havePunchoutSession([
+            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
+            'session_token' => $sessionToken,
+            'valid_to' => new DateTime('+600 seconds'),
+        ]);
+
+        $result = (new PunchoutGatewayRepository())->findValidPunchoutSessionByToken($sessionToken);
+
+        $this->assertNotNull($result);
+        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
+    }
+
+    // -------------------------------------------------------------------------
+    // findActiveCredentialByUsernameAndConnection
+    // -------------------------------------------------------------------------
+
+    public function testFindPunchoutSessionByTokenReturnsSessionWhenConnectionIsActive(): void
+    {
+        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
+        $connectionTransfer = $this->tester->havePunchoutConnection([
+            'fk_store' => $storeTransfer->getIdStoreOrFail(),
+            'is_active' => true,
+        ]);
+        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
+        $sessionToken = bin2hex(random_bytes(16));
+        $sessionTransfer = $this->tester->havePunchoutSession([
+            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
+            'session_token' => $sessionToken,
+            'valid_to' => new DateTime('-1 second'),
+        ]);
+
+        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByToken($sessionToken);
+
+        $this->assertNotNull($result);
+        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
+    }
+
+    public function testFindPunchoutConnectionByIdReturnsNullWhenNotFound(): void
+    {
+        $result = (new PunchoutGatewayRepository())->findPunchoutConnectionById(static::NON_EXISTENT_ID);
+
+        $this->assertNull($result);
+    }
+
+    // -------------------------------------------------------------------------
+    // findPunchoutSessionByIdQuote
+    // -------------------------------------------------------------------------
+
+    public function testFindPunchoutCredentialByIdReturnsNullWhenNotFound(): void
+    {
+        $result = (new PunchoutGatewayRepository())->findPunchoutCredentialById(static::NON_EXISTENT_ID);
+
+        $this->assertNull($result);
+    }
+
+    public function testFindCxmlConnectionBySenderIdentityReturnsNullForOciProtocol(): void
+    {
+        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
+        $senderIdentity = sprintf('OciSender_%s', uniqid());
+        $this->tester->havePunchoutConnection([
+            'fk_store' => $storeTransfer->getIdStoreOrFail(),
+            'sender_identity' => $senderIdentity,
+            'protocol_type' => 'oci',
+        ]);
+
+        $result = (new PunchoutGatewayRepository())->findCxmlConnectionBySenderIdentity($senderIdentity);
+
+        $this->assertNull($result);
+    }
+
+    // -------------------------------------------------------------------------
+    // findPunchoutSessionByBuyerCookie
+    // -------------------------------------------------------------------------
+
+    public function testFindCxmlConnectionBySenderIdentityReturnsNullWhenNotFound(): void
+    {
+        $result = (new PunchoutGatewayRepository())->findCxmlConnectionBySenderIdentity('non-existent-identity-' . uniqid());
+
+        $this->assertNull($result);
     }
 
     public function testFindActiveCredentialByUsernameAndConnectionReturnsNullWhenInactive(): void
@@ -488,29 +581,8 @@ class PunchoutGatewayRepositoryTest extends Unit
     }
 
     // -------------------------------------------------------------------------
-    // findPunchoutSessionByIdQuote
+    // findValidPunchoutSessionByToken
     // -------------------------------------------------------------------------
-
-    public function testFindPunchoutSessionByIdQuoteReturnsSessionWhenConnectionIsActive(): void
-    {
-        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
-        $connectionTransfer = $this->tester->havePunchoutConnection([
-            'fk_store' => $storeTransfer->getIdStoreOrFail(),
-            'is_active' => true,
-        ]);
-        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
-        $sessionTransfer = $this->tester->havePunchoutSession([
-            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
-        ]);
-
-        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByIdQuote(
-            $quoteTransfer->getIdQuoteOrFail(),
-        );
-
-        $this->assertNotNull($result);
-        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
-    }
 
     public function testFindPunchoutSessionByIdQuoteReturnsNullWhenConnectionIsInactive(): void
     {
@@ -532,61 +604,11 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertNull($result);
     }
 
-    // -------------------------------------------------------------------------
-    // findPunchoutSessionByBuyerCookie
-    // -------------------------------------------------------------------------
-
-    public function testFindPunchoutSessionByBuyerCookieReturnsSessionWhenFound(): void
-    {
-        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
-        $connectionTransfer = $this->tester->havePunchoutConnection([
-            'fk_store' => $storeTransfer->getIdStoreOrFail(),
-        ]);
-        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
-        $buyerCookie = sprintf('cookie_%s', uniqid());
-        $sessionTransfer = $this->tester->havePunchoutSession([
-            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
-            'buyer_cookie' => $buyerCookie,
-        ]);
-
-        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByBuyerCookie($buyerCookie);
-
-        $this->assertNotNull($result);
-        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
-    }
-
     public function testFindPunchoutSessionByBuyerCookieReturnsNullWhenNotFound(): void
     {
         $result = (new PunchoutGatewayRepository())->findPunchoutSessionByBuyerCookie('non-existent-cookie-' . uniqid());
 
         $this->assertNull($result);
-    }
-
-    // -------------------------------------------------------------------------
-    // findValidPunchoutSessionByToken
-    // -------------------------------------------------------------------------
-
-    public function testFindValidPunchoutSessionByTokenReturnsSessionWithFutureValidTo(): void
-    {
-        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
-        $connectionTransfer = $this->tester->havePunchoutConnection([
-            'fk_store' => $storeTransfer->getIdStoreOrFail(),
-            'is_active' => true,
-        ]);
-        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
-        $sessionToken = bin2hex(random_bytes(16));
-        $sessionTransfer = $this->tester->havePunchoutSession([
-            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
-            'session_token' => $sessionToken,
-            'valid_to' => new DateTime('+600 seconds'),
-        ]);
-
-        $result = (new PunchoutGatewayRepository())->findValidPunchoutSessionByToken($sessionToken);
-
-        $this->assertNotNull($result);
-        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
     }
 
     public function testFindValidPunchoutSessionByTokenReturnsNullWhenExpired(): void
@@ -610,6 +632,10 @@ class PunchoutGatewayRepositoryTest extends Unit
         $this->assertNull($result);
     }
 
+    // -------------------------------------------------------------------------
+    // findPunchoutSessionByToken
+    // -------------------------------------------------------------------------
+
     public function testFindValidPunchoutSessionByTokenReturnsNullWhenConnectionInactive(): void
     {
         $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
@@ -629,32 +655,6 @@ class PunchoutGatewayRepositoryTest extends Unit
         $result = (new PunchoutGatewayRepository())->findValidPunchoutSessionByToken($sessionToken);
 
         $this->assertNull($result);
-    }
-
-    // -------------------------------------------------------------------------
-    // findPunchoutSessionByToken
-    // -------------------------------------------------------------------------
-
-    public function testFindPunchoutSessionByTokenReturnsSessionWhenConnectionIsActive(): void
-    {
-        $storeTransfer = $this->tester->haveStore([StoreTransfer::NAME => 'DE']);
-        $connectionTransfer = $this->tester->havePunchoutConnection([
-            'fk_store' => $storeTransfer->getIdStoreOrFail(),
-            'is_active' => true,
-        ]);
-        $quoteTransfer = $this->tester->havePersistentQuote([QuoteTransfer::STORE => $storeTransfer, QuoteTransfer::CUSTOMER => $this->tester->haveCustomer()]);
-        $sessionToken = bin2hex(random_bytes(16));
-        $sessionTransfer = $this->tester->havePunchoutSession([
-            'fk_quote' => $quoteTransfer->getIdQuoteOrFail(),
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnectionOrFail(),
-            'session_token' => $sessionToken,
-            'valid_to' => new DateTime('-1 second'),
-        ]);
-
-        $result = (new PunchoutGatewayRepository())->findPunchoutSessionByToken($sessionToken);
-
-        $this->assertNotNull($result);
-        $this->assertSame($sessionTransfer->getIdPunchoutSession(), $result->getIdPunchoutSession());
     }
 
     public function testFindPunchoutSessionByTokenReturnsNullWhenConnectionIsInactive(): void

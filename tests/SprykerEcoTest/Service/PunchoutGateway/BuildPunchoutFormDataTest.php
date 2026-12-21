@@ -63,21 +63,6 @@ class BuildPunchoutFormDataTest extends Unit
         $this->assertSame(static::BUYER_COOKIE, $cxml->message->payload->buyerCookie);
     }
 
-    public function testGivenCxmlQuoteWithoutBrowserFormPostUrlWhenBuildingFormDataThenNullIsReturned(): void
-    {
-        // Arrange
-        $quoteTransfer = $this->buildQuote(
-            (new PunchoutSessionDataTransfer())->setCxmlSetupRequest($this->buildCxmlSetupRequest()),
-        );
-        $quoteTransfer->getPunchoutSessionOrFail()->setBrowserFormPostUrl(null);
-
-        // Act
-        $punchoutFormDataTransfer = $this->createService()->buildPunchoutFormData($quoteTransfer);
-
-        // Assert
-        $this->assertNull($punchoutFormDataTransfer);
-    }
-
     public function testGivenOciQuoteWhenBuildingFormDataThenOciFieldsAreReturned(): void
     {
         // Arrange
@@ -110,6 +95,21 @@ class BuildPunchoutFormDataTest extends Unit
         // Assert
         $this->assertNotNull($punchoutFormDataTransfer);
         $this->assertSame('_top', $punchoutFormDataTransfer->getFormTarget());
+    }
+
+    public function testGivenCxmlQuoteWithoutBrowserFormPostUrlWhenBuildingFormDataThenNullIsReturned(): void
+    {
+        // Arrange
+        $quoteTransfer = $this->buildQuote(
+            (new PunchoutSessionDataTransfer())->setCxmlSetupRequest($this->buildCxmlSetupRequest()),
+        );
+        $quoteTransfer->getPunchoutSessionOrFail()->setBrowserFormPostUrl(null);
+
+        // Act
+        $punchoutFormDataTransfer = $this->createService()->buildPunchoutFormData($quoteTransfer);
+
+        // Assert
+        $this->assertNull($punchoutFormDataTransfer);
     }
 
     public function testGivenQuoteWithoutPunchoutSessionWhenBuildingFormDataThenNullIsReturned(): void

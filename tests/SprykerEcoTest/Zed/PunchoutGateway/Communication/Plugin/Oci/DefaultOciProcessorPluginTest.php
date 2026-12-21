@@ -138,6 +138,71 @@ class DefaultOciProcessorPluginTest extends Unit
         $this->assertNull($failedResult);
     }
 
+    public function testResolveCustomerWithValidIdCustomerReturnsCustomerTransfer(): void
+    {
+        // Arrange
+        $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
+        $connectionTransfer = (new PunchoutConnectionTransfer())
+            ->setIdCustomer($customerTransfer->getIdCustomer());
+        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())->setConnection($connectionTransfer);
+        $plugin = new DefaultOciProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveCustomer($setupRequestTransfer);
+
+        // Assert
+        $this->assertNotNull($result);
+        $this->assertSame($customerTransfer->getIdCustomer(), $result->getIdCustomer());
+    }
+
+    public function testResolveQuoteReturnsQuoteWithDefaultName(): void
+    {
+        // Arrange
+        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
+        $plugin = new DefaultOciProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveQuote($setupRequestTransfer);
+
+        // Assert
+        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
+    }
+
+    public function testExpandQuoteReturnsQuoteUnchanged(): void
+    {
+        // Arrange
+        $quoteTransfer = (new QuoteTransfer())->setName('my-quote');
+        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
+        $plugin = new DefaultOciProcessorPlugin();
+
+        // Act
+        $result = $plugin->expandQuote($quoteTransfer, $setupRequestTransfer);
+
+        // Assert
+        $this->assertSame('my-quote', $result->getName());
+    }
+
+    public function testExpandSessionWithValidHttpsHookUrlReturnsExpandedSession(): void
+    {
+        // Arrange
+        $hookUrl = 'https://buyer.example.com/punchout/return';
+        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
+            ->setOciLoginRequest(
+                (new PunchoutOciLoginRequestTransfer())->setFormData(['HOOK_URL' => $hookUrl]),
+            );
+        $punchoutSessionTransfer = (new PunchoutSessionTransfer())->setPunchoutData(new PunchoutSessionDataTransfer());
+        $quoteTransfer = new QuoteTransfer();
+        $plugin = new DefaultOciProcessorPlugin();
+
+        // Act
+        $result = $plugin->resolveSession($punchoutSessionTransfer, $setupRequestTransfer, $quoteTransfer);
+
+        // Assert
+        $this->assertNotNull($result);
+        $this->assertSame(PunchoutGatewayConfig::OPERATION_CREATE, $result->getOperation());
+        $this->assertSame($hookUrl, $result->getBrowserFormPostUrl());
+    }
+
     public function testAuthenticateWithMissingUsernameInFormDataReturnsNull(): void
     {
         // Arrange
@@ -196,23 +261,6 @@ class DefaultOciProcessorPluginTest extends Unit
         $this->assertNull($result);
     }
 
-    public function testResolveCustomerWithValidIdCustomerReturnsCustomerTransfer(): void
-    {
-        // Arrange
-        $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
-        $connectionTransfer = (new PunchoutConnectionTransfer())
-            ->setIdCustomer($customerTransfer->getIdCustomer());
-        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())->setConnection($connectionTransfer);
-        $plugin = new DefaultOciProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveCustomer($setupRequestTransfer);
-
-        // Assert
-        $this->assertNotNull($result);
-        $this->assertSame($customerTransfer->getIdCustomer(), $result->getIdCustomer());
-    }
-
     public function testResolveCustomerWithNullIdCustomerReturnsNull(): void
     {
         // Arrange
@@ -225,54 +273,6 @@ class DefaultOciProcessorPluginTest extends Unit
 
         // Assert
         $this->assertNull($result);
-    }
-
-    public function testResolveQuoteReturnsQuoteWithDefaultName(): void
-    {
-        // Arrange
-        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
-        $plugin = new DefaultOciProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveQuote($setupRequestTransfer);
-
-        // Assert
-        $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
-    }
-
-    public function testExpandQuoteReturnsQuoteUnchanged(): void
-    {
-        // Arrange
-        $quoteTransfer = (new QuoteTransfer())->setName('my-quote');
-        $setupRequestTransfer = new PunchoutSetupRequestTransfer();
-        $plugin = new DefaultOciProcessorPlugin();
-
-        // Act
-        $result = $plugin->expandQuote($quoteTransfer, $setupRequestTransfer);
-
-        // Assert
-        $this->assertSame('my-quote', $result->getName());
-    }
-
-    public function testExpandSessionWithValidHttpsHookUrlReturnsExpandedSession(): void
-    {
-        // Arrange
-        $hookUrl = 'https://buyer.example.com/punchout/return';
-        $setupRequestTransfer = (new PunchoutSetupRequestTransfer())
-            ->setOciLoginRequest(
-                (new PunchoutOciLoginRequestTransfer())->setFormData(['HOOK_URL' => $hookUrl]),
-            );
-        $punchoutSessionTransfer = (new PunchoutSessionTransfer())->setPunchoutData(new PunchoutSessionDataTransfer());
-        $quoteTransfer = new QuoteTransfer();
-        $plugin = new DefaultOciProcessorPlugin();
-
-        // Act
-        $result = $plugin->resolveSession($punchoutSessionTransfer, $setupRequestTransfer, $quoteTransfer);
-
-        // Assert
-        $this->assertNotNull($result);
-        $this->assertSame(PunchoutGatewayConfig::OPERATION_CREATE, $result->getOperation());
-        $this->assertSame($hookUrl, $result->getBrowserFormPostUrl());
     }
 
     public function testExpandSessionWithMissingHookUrlReturnsNull(): void

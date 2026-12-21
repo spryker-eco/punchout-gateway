@@ -49,35 +49,6 @@ class CxmlPunchoutOrderMessageMapperTest extends Unit
 
     protected const string SHARED_SECRET = 's3cr3t';
 
-    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoPunchoutSession(): void
-    {
-        $quote = (new QuoteTransfer())
-            ->addItem((new ItemTransfer())->setSku('SKU-001')->setQuantity(1)->setName('P')->setUnitPrice(100))
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR'));
-
-        $this->assertSame('', $this->createMapper()->mapQuoteToCxml($quote));
-    }
-
-    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoItems(): void
-    {
-        $cxmlSetupRequest = $this->buildCxmlSetupRequest([]);
-        $quote = (new QuoteTransfer())
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR'))
-            ->setPunchoutSession($this->buildSession($cxmlSetupRequest));
-
-        $this->assertSame('', $this->createMapper()->mapQuoteToCxml($quote));
-    }
-
-    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoCxmlSetupRequest(): void
-    {
-        $quote = (new QuoteTransfer())
-            ->addItem((new ItemTransfer())->setSku('SKU-001')->setQuantity(1)->setName('P')->setUnitPrice(100))
-            ->setCurrency((new CurrencyTransfer())->setCode('EUR'))
-            ->setPunchoutSession((new PunchoutSessionTransfer())->setBuyerCookie(static::BUYER_COOKIE));
-
-        $this->assertSame('', $this->createMapper($this->createMock(PunchoutLoggerInterface::class))->mapQuoteToCxml($quote));
-    }
-
     public function testMapQuoteToCxmlPassesNonBlacklistedExtrinsicsToItems(): void
     {
         $cxmlSetupRequest = $this->buildCxmlSetupRequest([
@@ -194,6 +165,35 @@ class CxmlPunchoutOrderMessageMapperTest extends Unit
             [['SomeData' => 'value=red'], ['SomeData' => 'value=green'], ['SomeData' => 'value=blue']],
             $this->decodeAllItemExtrinsics($xml),
         );
+    }
+
+    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoPunchoutSession(): void
+    {
+        $quote = (new QuoteTransfer())
+            ->addItem((new ItemTransfer())->setSku('SKU-001')->setQuantity(1)->setName('P')->setUnitPrice(100))
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR'));
+
+        $this->assertSame('', $this->createMapper()->mapQuoteToCxml($quote));
+    }
+
+    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoItems(): void
+    {
+        $cxmlSetupRequest = $this->buildCxmlSetupRequest([]);
+        $quote = (new QuoteTransfer())
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR'))
+            ->setPunchoutSession($this->buildSession($cxmlSetupRequest));
+
+        $this->assertSame('', $this->createMapper()->mapQuoteToCxml($quote));
+    }
+
+    public function testMapQuoteToCxmlReturnsEmptyStringWhenNoCxmlSetupRequest(): void
+    {
+        $quote = (new QuoteTransfer())
+            ->addItem((new ItemTransfer())->setSku('SKU-001')->setQuantity(1)->setName('P')->setUnitPrice(100))
+            ->setCurrency((new CurrencyTransfer())->setCode('EUR'))
+            ->setPunchoutSession((new PunchoutSessionTransfer())->setBuyerCookie(static::BUYER_COOKIE));
+
+        $this->assertSame('', $this->createMapper($this->createMock(PunchoutLoggerInterface::class))->mapQuoteToCxml($quote));
     }
 
     /**
