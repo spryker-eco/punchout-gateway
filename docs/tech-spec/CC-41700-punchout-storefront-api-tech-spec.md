@@ -759,6 +759,8 @@ public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchou
 | `PunchoutConnectionTable` | New column "Channel" ("Yves" / "Storefront API"). The table decodes `spy_punchout_connection.configuration` for each row. |
 | View page (`Presentation/View/index.twig`) | Shows the channel and, for "Storefront API", the frontend start URL. |
 | `data/translation/Zed/en_US.csv`, `de_DE.csv` | New labels, choices, help texts and validation messages. |
+| `assets/Zed/js/modules/main.js` | **Found during manual testing (task 3).** The label of the "Frontend start URL" field had no `*` for "Storefront API". The server renders the field with `required = false`, because the field is mandatory only for one channel, so the label has no `required` class. The Zed CSS shows the `*` only for `label.required`. Fix: the channel toggle also sets the `required` class of the label for "Storefront API" and removes it for "Yves". |
+| `PunchoutOciConfigurationFormType`, `PunchoutCxmlConfigurationFormType` | **Found during manual testing (task 3).** On the connection edit page, 1Password offered to fill or save a login. It treats these fields as a login form: OCI "Username Field Name" and "Password Field Name" (names contain "username" and "password"), cXML "Sender Identity" and "Sender Shared Secret" (password input). 1Password ignores `autocomplete="off"` and `new-password`. Fix: the four fields get the attribute `data-1p-ignore`. The fields of the credential form keep the password manager behaviour, because they hold real buyer credentials. |
 
 #### Storefront API endpoints
 

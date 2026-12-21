@@ -106,6 +106,7 @@ class PunchoutCxmlConfigurationFormType extends AbstractType
             'attr' => [
                 'placeholder' => 'e.g. MyCompanyDomain',
                 'autocomplete' => 'off',
+                'data-1p-ignore' => true,
             ],
         ];
 
@@ -201,6 +202,7 @@ class PunchoutCxmlConfigurationFormType extends AbstractType
             'attr' => [
                 'placeholder' => $isCreate ? '' : 'Leave blank to keep current secret',
                 'autocomplete' => 'new-password',
+                'data-1p-ignore' => true,
             ],
         ];
 

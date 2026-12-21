@@ -149,8 +149,8 @@ class PunchoutConnectionFormType extends AbstractType
             'expanded' => true,
             'multiple' => false,
             'choices' => [
-                'Yves' => false,
-                'Storefront API' => true,
+                'Channel: Yves' => false,
+                'Channel: Storefront API' => true,
             ],
             'empty_data' => '0',
         ]);
