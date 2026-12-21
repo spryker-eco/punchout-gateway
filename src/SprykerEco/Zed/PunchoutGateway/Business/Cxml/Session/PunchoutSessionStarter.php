@@ -24,9 +24,9 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 {
     protected const string ERROR_SESSION_INVALID = 'Punchout session is invalid or expired';
 
-    protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer not found';
+    protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer of the cXML session was not found.';
 
-    protected const string ERROR_SESSION_PROTOCOL_MISMATCH = 'The session is not a cXML session.';
+    protected const string ERROR_SESSION_PROTOCOL_MISMATCH = 'The PunchOut session is not a cXML session.';
 
     public function __construct(
         protected CustomerFacadeInterface $customerFacade,
@@ -41,7 +41,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
     public function startSession(
         PunchoutSessionStartRequestTransfer $sessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer {
-        $this->punchoutLogger->logGenericInfoMessage('Starting session processing...');
+        $this->punchoutLogger->logGenericInfoMessage('Starting cXML session processing...');
 
         $punchoutSessionTransfer = $this->repository->findValidPunchoutSessionByToken(
             $sessionStartRequestTransfer->getSessionTokenOrFail(),
@@ -79,7 +79,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 
         if (!$punchoutSessionTransfer->getIdQuote()) {
             $this->punchoutLogger->logGenericInfoMessage(
-                'Quote was not created for this session.',
+                'Quote was not created for this cXML session.',
             );
         }
 
@@ -122,7 +122,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
             $responseTransfer->setQuote($quoteTransfer);
         }
 
-        $this->punchoutLogger->logGenericInfoMessage('Session processing is completed.');
+        $this->punchoutLogger->logGenericInfoMessage('cXML session processing is completed.');
 
         return $responseTransfer;
     }

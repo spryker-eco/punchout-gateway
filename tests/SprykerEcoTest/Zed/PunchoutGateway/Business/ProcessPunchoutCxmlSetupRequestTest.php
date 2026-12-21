@@ -313,7 +313,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Server identity is missing or empty in the request.', $responseTransfer->getErrorMessage());
+        $this->assertSame('Sender identity is missing or empty in the cXML setup request.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessCxmlSetupRequestWithNoMatchingConnectionReturnsError(): void
@@ -327,7 +327,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('No active connection was found.', $responseTransfer->getErrorMessage());
+        $this->assertSame('No active PunchOut connection was found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessCxmlSetupRequestWithInactiveConnectionReturnsError(): void
@@ -349,7 +349,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('No active connection was found.', $responseTransfer->getErrorMessage());
+        $this->assertSame('No active PunchOut connection was found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessCxmlSetupRequestWithWrongSharedSecretReturnsError(): void
@@ -373,7 +373,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Authentication failed', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut authentication failed.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessCxmlSetupRequestWithMissingUserEmailReturnsError(): void
@@ -404,7 +404,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Customer could not be resolved', $responseTransfer->getErrorMessage());
+        $this->assertSame('Customer of the PunchOut session was not found.', $responseTransfer->getErrorMessage());
     }
 
     public function testProcessCxmlSetupRequestWithNonExistentCustomerEmailReturnsError(): void
@@ -429,7 +429,7 @@ class ProcessPunchoutCxmlSetupRequestTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Customer could not be resolved', $responseTransfer->getErrorMessage());
+        $this->assertSame('Customer of the PunchOut session was not found.', $responseTransfer->getErrorMessage());
     }
 
     protected function buildRequestTransfer(string $rawXml, string $requestUrl): PunchoutCxmlSetupRequestTransfer

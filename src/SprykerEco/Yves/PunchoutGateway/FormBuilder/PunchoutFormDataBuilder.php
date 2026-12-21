@@ -32,7 +32,7 @@ class PunchoutFormDataBuilder implements PunchoutFormDataBuilderInterface
                 continue;
             }
 
-            $this->punchoutLogger->logGenericInfoMessage('Form builder is running.', ['class' => $plugin::class]);
+            $this->punchoutLogger->logGenericInfoMessage('Cart transfer-back form builder is running.', ['class' => $plugin::class]);
 
             return $plugin->handle($quoteTransfer);
         }
