@@ -16,12 +16,13 @@ use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
 use Generated\Shared\Transfer\PunchoutSetupRequestTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\Channel\ConnectionChannelValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Model\ProcessorPluginResolverInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreatorInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\StartUrl\StartUrlResolverInterface;
 use SprykerEco\Zed\PunchoutGateway\Dependency\Plugin\PunchoutProcessorPluginInterface;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterface;
-use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 use Throwable;
 
 class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
@@ -34,7 +35,8 @@ class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
         protected ProcessorPluginResolverInterface $processorPluginResolver,
         protected PunchoutLoggerInterface $punchoutLogger,
         protected PunchoutGatewayRepositoryInterface $repository,
-        protected PunchoutGatewayConfig $config,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
+        protected StartUrlResolverInterface $startUrlResolver,
     ) {
     }
 
@@ -65,6 +67,17 @@ class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
             return $this->createErrorResponse(SharedPunchoutGatewayConfig::ERROR_CONNECTION_NOT_FOUND);
         }
 
+        $channelErrorMessage = $this->connectionChannelValidator->validateConnectionChannel(
+            $connectionTransfer,
+            $ociLoginRequestTransfer->getIsApiRequest(),
+        );
+
+        if ($channelErrorMessage !== null) {
+            $this->punchoutLogger->logRequestUrlFailure($requestUrl, $channelErrorMessage);
+
+            return $this->createErrorResponse(SharedPunchoutGatewayConfig::ERROR_CONNECTION_NOT_FOUND);
+        }
+
         $storedFormMethod = $connectionTransfer->getOciConfiguration()?->getFormMethod();
 
         if ($storedFormMethod !== null && $storedFormMethod !== '' && $storedFormMethod !== $ociLoginRequestTransfer->getFormMethod()) {
@@ -79,18 +92,18 @@ class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
 
         $setupRequestTransfer = $this->buildSetupRequestTransfer($ociLoginRequestTransfer, $connectionTransfer);
 
-        $connectionTransfer = $processorPlugin->authenticate($setupRequestTransfer);
+        $authenticatedConnectionTransfer = $processorPlugin->authenticate($setupRequestTransfer);
 
-        if ($connectionTransfer === null) {
+        if ($authenticatedConnectionTransfer === null) {
             $this->punchoutLogger->logAuthenticationFailure($requestUrl, SharedPunchoutGatewayConfig::ERROR_AUTHENTICATION_FAILED);
 
             return $this->createErrorResponse(SharedPunchoutGatewayConfig::ERROR_AUTHENTICATION_FAILED);
         }
 
-        $this->punchoutLogger->logAuthenticationSuccess($connectionTransfer);
+        $this->punchoutLogger->logAuthenticationSuccess($authenticatedConnectionTransfer);
 
-        $ociLoginRequestTransfer->setIdPunchoutConnection($connectionTransfer->getIdPunchoutConnection());
-        $ociLoginRequestTransfer->setIdStore($connectionTransfer->getIdStore());
+        $ociLoginRequestTransfer->setIdPunchoutConnection($authenticatedConnectionTransfer->getIdPunchoutConnection());
+        $ociLoginRequestTransfer->setIdStore($authenticatedConnectionTransfer->getIdStore());
 
         $customerTransfer = $processorPlugin->resolveCustomer($setupRequestTransfer);
 
@@ -116,11 +129,19 @@ class PunchoutOciLoginProcessor implements PunchoutOciLoginProcessorInterface
             return $this->createErrorResponse(SharedPunchoutGatewayConfig::ERROR_SESSION_CREATION_FAILED);
         }
 
+        if ($connectionTransfer->getIsApi() && !$punchoutSessionTransfer->getSessionToken()) {
+            $this->punchoutLogger->logGenericErrorMessage(SharedPunchoutGatewayConfig::ERROR_START_URL_INVALID, [
+                SharedPunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => $processorPlugin::class,
+            ]);
+
+            return $this->createErrorResponse(SharedPunchoutGatewayConfig::ERROR_SESSION_CREATION_FAILED);
+        }
+
         return (new PunchoutSessionStartResponseTransfer())
             ->setIsSuccess(true)
             ->setCustomer($customerTransfer)
             ->setQuote($setupRequestTransfer->getQuote()->setPunchoutSession($punchoutSessionTransfer))
-            ->setRedirectUrl($this->config->getOciDefaultStartUrl())
+            ->setRedirectUrl($this->startUrlResolver->resolveOciRedirectUrl($punchoutSessionTransfer, $connectionTransfer))
             ->setStoreName($setupRequestTransfer->getQuote()->getStore()?->getName());
     }
 

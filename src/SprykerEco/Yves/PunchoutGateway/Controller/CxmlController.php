@@ -35,6 +35,7 @@ class CxmlController extends AbstractController
         $punchoutSetupRequestTransfer = new PunchoutCxmlSetupRequestTransfer();
         $punchoutSetupRequestTransfer->setRawXml($request->getContent());
         $punchoutSetupRequestTransfer->setHttpHeaders($request->headers->all());
+        $punchoutSetupRequestTransfer->setIsApiRequest(false);
 
         $responseTransfer = $this->getFactory()
             ->getPunchoutGatewayClient()

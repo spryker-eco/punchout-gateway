@@ -16,6 +16,7 @@ use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\Channel\ConnectionChannelValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterface;
 use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 
@@ -25,12 +26,15 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 
     protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer not found';
 
+    protected const string ERROR_SESSION_PROTOCOL_MISMATCH = 'The session is not a cXML session.';
+
     public function __construct(
         protected CustomerFacadeInterface $customerFacade,
         protected QuoteFacadeInterface $quoteFacade,
         protected PunchoutLoggerInterface $punchoutLogger,
         protected PunchoutGatewayRepositoryInterface $repository,
         protected PunchoutGatewayConfig $config,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
     ) {
     }
 
@@ -58,6 +62,21 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
             return $this->createErrorResponse(static::ERROR_SESSION_INVALID);
         }
 
+        $connectionTransfer = $punchoutSessionTransfer->getConnectionOrFail();
+        $channelErrorMessage = $this->connectionChannelValidator->validateConnectionChannel($connectionTransfer, false);
+
+        if ($channelErrorMessage !== null) {
+            $this->punchoutLogger->logGenericErrorMessage($channelErrorMessage);
+
+            return $this->createErrorResponse(static::ERROR_SESSION_INVALID);
+        }
+
+        if ($connectionTransfer->getProtocolType() !== SharedPunchoutGatewayConfig::PROTOCOL_TYPE_CXML) {
+            $this->punchoutLogger->logGenericErrorMessage(static::ERROR_SESSION_PROTOCOL_MISMATCH);
+
+            return $this->createErrorResponse(static::ERROR_SESSION_INVALID);
+        }
+
         if (!$punchoutSessionTransfer->getIdQuote()) {
             $this->punchoutLogger->logGenericInfoMessage(
                 'Quote was not created for this session.',
@@ -79,7 +98,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
         }
 
         $customerTransfer = $customerResponseTransfer->getCustomerTransferOrFail();
-        $storeName = $punchoutSessionTransfer->getConnectionOrFail()->getStoreNameOrFail();
+        $storeName = $connectionTransfer->getStoreNameOrFail();
 
         $responseTransfer = new PunchoutSessionStartResponseTransfer();
         $responseTransfer->setIsSuccess(true);

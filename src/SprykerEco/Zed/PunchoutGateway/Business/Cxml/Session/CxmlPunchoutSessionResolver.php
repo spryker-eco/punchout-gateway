@@ -12,13 +12,11 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Cxml\Session;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\PunchoutSetupRequestTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
-use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionTokenGeneratorInterface;
 
 class CxmlPunchoutSessionResolver implements CxmlPunchoutSessionResolverInterface
 {
-    protected const string TIMESTAMP_FORMAT = 'c';
-
-    public function __construct(protected PunchoutGatewayConfig $config)
+    public function __construct(protected SessionTokenGeneratorInterface $sessionTokenGenerator)
     {
     }
 
@@ -32,18 +30,13 @@ class CxmlPunchoutSessionResolver implements CxmlPunchoutSessionResolverInterfac
         $punchoutSessionTransfer->setBuyerCookie($cxmlRequest->getBuyerCookie());
         $punchoutSessionTransfer->setBrowserFormPostUrl($cxmlRequest->getBrowserFormPostUrl());
         $punchoutSessionTransfer->setOperation($cxmlRequest->getOperation());
-        $punchoutSessionTransfer->setValidTo(date(static::TIMESTAMP_FORMAT, time() + $this->config->getSessionTokenValidityInSeconds()));
-        $punchoutSessionTransfer->setSessionToken($this->generateSessionToken());
+        $punchoutSessionTransfer = $this->sessionTokenGenerator->addSessionToken(
+            $punchoutSessionTransfer,
+            (bool)$setupRequestTransfer->getConnection()?->getIsApi(),
+        );
         $punchoutSessionTransfer->getPunchoutData()->setCxmlSetupRequest(clone $setupRequestTransfer->getCxmlSetupRequest());
         $punchoutSessionTransfer->getPunchoutData()->getCxmlSetupRequest()->setSenderSharedSecret();
 
         return $punchoutSessionTransfer;
-    }
-
-    protected function generateSessionToken(): string
-    {
-        $tokenLength = max(1, $this->config->getSessionTokenLength());
-
-        return substr(bin2hex(random_bytes((int)ceil($tokenLength / 2))), 0, $tokenLength);
     }
 }
