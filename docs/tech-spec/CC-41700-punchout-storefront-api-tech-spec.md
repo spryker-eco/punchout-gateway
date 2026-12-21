@@ -219,6 +219,14 @@ Without Yves, none of the three PunchOut steps works: setup or login, shopping s
 - No database migration. Token consumption reuses `spy_punchout_session.valid_to`. The channel and the frontend start URL are keys in `spy_punchout_connection.configuration`.
 - The public API change is additive. Existing connections have the channel Yves, and the module behaves as today for them. Bugfix: the values of three configuration key constants are fixed (D16); see the release note. Packaging: `spryker-shop/cart-page` moves to `suggest`. The release type of the module is minor.
 - PHP `>=8.3`.
+- **Constructor argument order (module convention).** Model constructors in all layers declare their arguments in this order:
+  1. Facades, services and clients.
+  2. Local models of the module (validators, resolvers, mappers, `PunchoutLoggerInterface`).
+  3. Plugin stacks.
+  4. Repository and entity manager.
+  5. Config.
+
+  Scalar arguments are not allowed. Exceptions: classes that extend `AbstractTable` (`PunchoutConnectionTable`, `PunchoutCredentialTable`) and `CustomerChoiceLoader` (for now). The constructors of 15 existing classes and their factory and test calls were reordered to follow this order. In `LoginModel`, the Symfony `TokenStorageInterface` counts as a local model.
 
 ### 2.4 Module Dependency Graph
 

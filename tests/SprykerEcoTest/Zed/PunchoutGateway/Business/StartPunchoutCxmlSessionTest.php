@@ -14,6 +14,7 @@ use DateTime;
 use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
@@ -53,7 +54,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
-    public function testStartCxmlSessionWithUnknownTokenLogsOnlyTheTokenPrefix(): void
+    public function testStartCxmlSessionWithUnknownTokenLogsTheSessionNotFoundErrorWithTheToken(): void
     {
         // Arrange
         $sessionToken = sprintf('abcdef_unknown_token_%s', uniqid());
@@ -62,7 +63,7 @@ class StartPunchoutCxmlSessionTest extends Unit
             ->method('logGenericErrorMessage')
             ->with(
                 SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
-                ['tokenPrefix' => 'abcdef'],
+                [PunchoutSessionTransfer::SESSION_TOKEN => $sessionToken],
             );
         $this->tester->mockFactoryMethod('getPunchoutLogger', $punchoutLoggerMock);
 
