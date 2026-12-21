@@ -8,7 +8,7 @@
 >   1. [x] Configuration and shared contracts: key constants (D16), session token methods (D15), Storefront API token settings (D4), YAML texts, transfer properties (2.6), Shared constants, no full token in logs. Depends on: none.
 >   2. [x] Service extraction: form data builder and cXML setup response builder move from Yves to the Service, Yves delegates. Depends on: none.
 >   3. [x] Connection channel, persistence and Back Office: `isApi`, `frontendStartUrl` (D2, D12, D18), form, table, view page, JS toggle, translations. Depends on: 1.
->   4. [ ] Protocol flows per channel (Zed): channel checks (D13), session token generator, OCI token, start URL resolver, start URL check after a custom processor plugin, Yves `isApiRequest = false`. Depends on: 1, 3.
+>   4. [x] Protocol flows per channel (Zed): channel checks (D13), session token generator, OCI token, start URL resolver, start URL check after a custom processor plugin, Yves `isApiRequest = false`. Depends on: 1, 3.
 >   5. [ ] Token exchange and `punchout_session` grant: atomic consumption (D6), context read and Client method (D14), grant without refresh token and with the PunchOut marker (D4, D19), 3 OAuth plugins (D5, D7). Depends on: 1, 4.
 >   6. [ ] Core extension point for the company user switch: `CompanyUserAuthRestApiExtension`, `CompanyUserAuthRestApi`, `OauthCompanyUser` (D19). Separate PR and release. Depends on: none.
 >   7. [ ] PunchOut company user switch: Glue expander plugin, Zed provider plugin, `PunchoutIdCompanyUserGrantType` (D19). Depends on: 5, 6.
