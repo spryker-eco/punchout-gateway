@@ -17,6 +17,7 @@ use Generated\Shared\Transfer\StoreTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEcoTest\Zed\PunchoutGateway\Helper\CxmlRequestBuilder;
+use SprykerEcoTest\Zed\PunchoutGateway\Plugin\EmptySessionTokenCxmlProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\Plugin\YvesStartUrlCxmlProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\PunchoutGatewayBusinessTester;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
@@ -131,6 +132,27 @@ class ProcessPunchoutCxmlSetupRequestChannelTest extends Unit
         $this->assertFalse($responseTransfer->getIsSuccess());
         $this->assertContains(
             [PunchoutGatewayConfig::ERROR_START_URL_INVALID, [PunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => YvesStartUrlCxmlProcessorPlugin::class]],
+            $loggedErrors->getArrayCopy(),
+        );
+    }
+
+    public function testGivenStorefrontApiConnectionWithPluginThatSetsEmptySessionTokenWhenProcessingSetupRequestThenErrorIsReturnedAndLogged(): void
+    {
+        // Arrange
+        $rawXml = $this->haveConnectionAndCustomer([
+            'is_api' => true,
+            'frontend_start_url' => static::FRONTEND_START_URL,
+            'processor_plugin_class' => EmptySessionTokenCxmlProcessorPlugin::class,
+        ]);
+        $loggedErrors = $this->mockPunchoutLoggerErrors();
+
+        // Act
+        $responseTransfer = $this->processSetupRequest($rawXml, true);
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
+        $this->assertContains(
+            [PunchoutGatewayConfig::ERROR_START_URL_INVALID, [PunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => EmptySessionTokenCxmlProcessorPlugin::class]],
             $loggedErrors->getArrayCopy(),
         );
     }

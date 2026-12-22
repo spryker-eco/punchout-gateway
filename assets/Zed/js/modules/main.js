@@ -45,6 +45,7 @@ function initProtocolTypeToggle(sections) {
 
 var CHANNEL_STOREFRONT_API = '1';
 var OCI_FORM_METHOD_GET = 'GET';
+var OCI_FORM_METHOD_POST = 'POST';
 
 function initChannelToggle() {
     var radios = document.querySelectorAll('input[name="punchout_connection_form[isApi]"]');
@@ -69,7 +70,7 @@ function initChannelToggle() {
             opt.disabled = isApi;
         }
 
-        if (isApi && formMethodSel.value === OCI_FORM_METHOD_GET) formMethodSel.value = '';
+        if (isApi && formMethodSel.value !== OCI_FORM_METHOD_POST) formMethodSel.value = OCI_FORM_METHOD_POST;
     }
 
     function updateVisibility() {
