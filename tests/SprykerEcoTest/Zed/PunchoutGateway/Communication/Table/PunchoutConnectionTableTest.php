@@ -52,9 +52,11 @@ class PunchoutConnectionTableTest extends Unit
 
     protected const int COLUMN_INDEX_CHANNEL = 3;
 
+    protected const string TRANSLATION_PREFIX = 'translated: ';
+
     protected PunchoutGatewayCommunicationTester $tester;
 
-    public function testGivenConnectionsOfBothChannelsWhenFetchingDataThenChannelColumnShowsTheChannel(): void
+    public function testGivenConnectionsOfBothChannelsWhenFetchingDataThenChannelColumnShowsTheTranslatedChannel(): void
     {
         // Arrange
         $this->registerApplicationServices();
@@ -65,8 +67,8 @@ class PunchoutConnectionTableTest extends Unit
         $channelsByIdConnection = $this->getChannelsByIdConnection();
 
         // Assert
-        $this->assertSame('Yves', $channelsByIdConnection[$idYvesConnection]);
-        $this->assertSame('Storefront API', $channelsByIdConnection[$idStorefrontApiConnection]);
+        $this->assertSame(static::TRANSLATION_PREFIX . 'Channel: Yves', $channelsByIdConnection[$idYvesConnection]);
+        $this->assertSame(static::TRANSLATION_PREFIX . 'Channel: Storefront API', $channelsByIdConnection[$idStorefrontApiConnection]);
     }
 
     protected function haveConnection(string $configuration): int
@@ -100,7 +102,7 @@ class PunchoutConnectionTableTest extends Unit
         $this->tester->getContainer()->set(static::SERVICE_TWIG, $twigMock);
 
         $translatorMock = $this->createMock(TranslatorInterface::class);
-        $translatorMock->method('trans')->willReturnArgument(0);
+        $translatorMock->method('trans')->willReturnCallback(fn (string $id): string => static::TRANSLATION_PREFIX . $id);
         $this->tester->getContainer()->set(static::SERVICE_TRANSLATOR, $translatorMock);
     }
 }

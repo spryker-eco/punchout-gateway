@@ -204,6 +204,22 @@ class PunchoutConnectionFormTypeTest extends Unit
         $this->assertSame('POST', $form->get('ociConfiguration')->get('formMethod')->getData());
     }
 
+    public function testGivenStorefrontApiOciConnectionWithEmptyFormMethodWhenSubmittingThenFormMethodIsPost(): void
+    {
+        // Arrange
+        $form = $this->createConnectionForm($this->buildOciFormOptions());
+        $formData = $this->buildOciFormData(sprintf('unique-slug-%s', uniqid()));
+        $formData['isApi'] = static::CHANNEL_STOREFRONT_API;
+        $formData[static::FIELD_FRONTEND_START_URL] = static::FRONTEND_START_URL;
+        $formData['ociConfiguration']['formMethod'] = '';
+
+        // Act
+        $form->submit($formData);
+
+        // Assert
+        $this->assertSame('POST', $form->get('ociConfiguration')->get('formMethod')->getData());
+    }
+
     protected function createConnectionForm(array $options = []): FormInterface
     {
         return $this->createFormFactory()->create(PunchoutConnectionFormType::class, null, $options);

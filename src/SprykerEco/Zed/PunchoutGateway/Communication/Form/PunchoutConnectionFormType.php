@@ -72,8 +72,6 @@ class PunchoutConnectionFormType extends AbstractType
 
     protected const string FIELD_OCI_FORM_METHOD = PunchoutOciConfigurationTransfer::FORM_METHOD;
 
-    protected const string OCI_FORM_METHOD_GET = 'GET';
-
     protected const string VALIDATION_GROUP_STOREFRONT_API = 'storefront_api';
 
     protected const string PROTOCOL_HTTPS = 'https';
@@ -101,7 +99,7 @@ class PunchoutConnectionFormType extends AbstractType
         });
 
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
-            $this->replaceOciGetFormMethodForStorefrontApi($event);
+            $this->replaceOciFormMethodForStorefrontApi($event);
         });
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($options) {
@@ -169,7 +167,6 @@ class PunchoutConnectionFormType extends AbstractType
                 new Url(
                     message: 'Enter an absolute https:// URL.',
                     protocols: [static::PROTOCOL_HTTPS],
-                    requireTld: false,
                     groups: [static::VALIDATION_GROUP_STOREFRONT_API],
                 ),
             ],
@@ -178,7 +175,7 @@ class PunchoutConnectionFormType extends AbstractType
         return $this;
     }
 
-    protected function replaceOciGetFormMethodForStorefrontApi(FormEvent $event): void
+    protected function replaceOciFormMethodForStorefrontApi(FormEvent $event): void
     {
         $data = $event->getData();
 
@@ -186,7 +183,11 @@ class PunchoutConnectionFormType extends AbstractType
             return;
         }
 
-        if (($data[static::FIELD_OCI_CONFIGURATION][static::FIELD_OCI_FORM_METHOD] ?? null) !== static::OCI_FORM_METHOD_GET) {
+        if (!is_array($data[static::FIELD_OCI_CONFIGURATION] ?? null)) {
+            return;
+        }
+
+        if (($data[static::FIELD_OCI_CONFIGURATION][static::FIELD_OCI_FORM_METHOD] ?? null) === PunchoutGatewayConfig::OCI_DEFAULT_FORM_METHOD) {
             return;
         }
 

@@ -154,7 +154,7 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
 
         $responseTransfer = $processorPlugin->expandResponse($punchoutSessionTransfer, $responseTransfer, $punchoutCxmlSetupRequestTransfer);
 
-        if ($connectionTransfer->getIsApi() && !$this->startUrlValidator->isFrontendStartUrl($connectionTransfer, $responseTransfer->getStartPageUrl())) {
+        if ($connectionTransfer->getIsApi() && !$this->startUrlValidator->isFrontendStartUrl($connectionTransfer, $punchoutSessionTransfer, $responseTransfer->getStartPageUrl())) {
             $this->punchoutLogger->logGenericErrorMessage(PunchoutGatewayConfig::ERROR_START_URL_INVALID, [
                 PunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => $processorPlugin::class,
             ]);

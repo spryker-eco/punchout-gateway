@@ -103,14 +103,14 @@ class PunchoutConnectionMapper
 
         $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_MAPPING] = $mapping;
 
-        $this->applyChannelConfiguration($punchoutConnectionTransfer, $configuration);
+        $configuration = $this->applyChannelConfiguration($punchoutConnectionTransfer, $configuration);
 
         if ($punchoutConnectionTransfer->getProtocolType() === PunchoutGatewayConfig::PROTOCOL_TYPE_CXML) {
-            $this->applyCxmlConfiguration($punchoutConnectionTransfer, $punchoutConnectionEntity, $configuration);
+            $configuration = $this->applyCxmlConfiguration($punchoutConnectionTransfer, $punchoutConnectionEntity, $configuration);
         }
 
         if ($punchoutConnectionTransfer->getProtocolType() === PunchoutGatewayConfig::PROTOCOL_TYPE_OCI) {
-            $this->applyOciConfiguration($punchoutConnectionTransfer, $punchoutConnectionEntity, $configuration);
+            $configuration = $this->applyOciConfiguration($punchoutConnectionTransfer, $punchoutConnectionEntity, $configuration);
         }
 
         $punchoutConnectionEntity->setConfiguration(
@@ -122,37 +122,43 @@ class PunchoutConnectionMapper
 
     /**
      * @param array<string, mixed> $configuration
+     *
+     * @return array<string, mixed>
      */
-    protected function applyChannelConfiguration(PunchoutConnectionTransfer $punchoutConnectionTransfer, array &$configuration): void
+    protected function applyChannelConfiguration(PunchoutConnectionTransfer $punchoutConnectionTransfer, array $configuration): array
     {
         $isApi = $punchoutConnectionTransfer->getIsApi();
 
         if ($isApi === null) {
-            return;
+            return $configuration;
         }
 
         $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_IS_API] = $isApi;
         unset($configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL]);
 
         if (!$isApi) {
-            return;
+            return $configuration;
         }
 
         $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL] = $punchoutConnectionTransfer->getFrontendStartUrl();
+
+        return $configuration;
     }
 
     /**
      * @param array<string, mixed> $configuration
+     *
+     * @return array<string, mixed>
      */
     protected function applyCxmlConfiguration(
         PunchoutConnectionTransfer $punchoutConnectionTransfer,
         SpyPunchoutConnection $punchoutConnectionEntity,
-        array &$configuration
-    ): void {
+        array $configuration,
+    ): array {
         $cxmlConfiguration = $punchoutConnectionTransfer->getCxmlConfiguration();
 
         if ($cxmlConfiguration === null) {
-            return;
+            return $configuration;
         }
 
         $punchoutConnectionEntity->setSenderIdentity($cxmlConfiguration->getSenderIdentity());
@@ -163,20 +169,24 @@ class PunchoutConnectionMapper
                 PASSWORD_DEFAULT,
             );
         }
+
+        return $configuration;
     }
 
     /**
      * @param array<string, mixed> $configuration
+     *
+     * @return array<string, mixed>
      */
     protected function applyOciConfiguration(
         PunchoutConnectionTransfer $punchoutConnectionTransfer,
         SpyPunchoutConnection $punchoutConnectionEntity,
-        array &$configuration,
-    ): void {
+        array $configuration,
+    ): array {
         $ociConfiguration = $punchoutConnectionTransfer->getOciConfiguration();
 
         if ($ociConfiguration === null) {
-            return;
+            return $configuration;
         }
 
         if ($ociConfiguration->getFormMethod() !== null) {
@@ -190,6 +200,8 @@ class PunchoutConnectionMapper
         if ($ociConfiguration->getPasswordField() !== null) {
             $configuration[PunchoutGatewayConfig::CONFIGURATION_KEY_PASSWORD_FIELD] = $ociConfiguration->getPasswordField();
         }
+
+        return $configuration;
     }
 
     /**

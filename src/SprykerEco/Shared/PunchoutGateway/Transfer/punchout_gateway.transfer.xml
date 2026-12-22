@@ -344,9 +344,9 @@
 
     <transfer name="OauthRequest">
         <property name="grantType" type="string"/>
-        <property name="punchoutSessionToken" type="string"/>
-        <property name="idPunchoutSession" type="int"/>
-        <property name="punchoutExpiresAt" type="string"/>
+        <property name="punchoutSessionToken" type="string" strict="true"/>
+        <property name="idPunchoutSession" type="int" strict="true"/>
+        <property name="punchoutExpiresAt" type="string" strict="true"/>
         <property name="glueAuthenticationRequestContext" type="GlueAuthenticationRequestContext"/>
     </transfer>
 
@@ -359,12 +359,12 @@
         <property name="grantType" type="string"/>
         <property name="userIdentifier" type="string"/>
         <property name="customerReference" type="string"/>
-        <property name="punchoutSessionToken" type="string"/>
+        <property name="punchoutSessionToken" type="string" strict="true"/>
     </transfer>
 
     <transfer name="RestCartsAttributes">
-        <property name="isPunchout" type="bool"/>
-        <property name="punchoutProtocol" type="string"/>
+        <property name="isPunchout" type="bool" strict="true"/>
+        <property name="punchoutProtocol" type="string" strict="true"/>
     </transfer>
 
 </transfers>

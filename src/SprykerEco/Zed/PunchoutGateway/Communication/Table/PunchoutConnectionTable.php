@@ -36,9 +36,9 @@ class PunchoutConnectionTable extends AbstractTable
 
     protected const string COL_ACTIONS = 'actions';
 
-    protected const string CHANNEL_YVES = 'Yves';
+    protected const string CHANNEL_YVES = 'Channel: Yves';
 
-    protected const string CHANNEL_STOREFRONT_API = 'Storefront API';
+    protected const string CHANNEL_STOREFRONT_API = 'Channel: Storefront API';
 
     public function __construct(
         protected PunchoutGatewayRepositoryInterface $repository,
@@ -112,10 +112,10 @@ class PunchoutConnectionTable extends AbstractTable
         $decodedConfiguration = $configuration ? $this->utilEncodingService->decodeJson($configuration, true) : [];
 
         if (!($decodedConfiguration[SharedPunchoutGatewayConfig::CONFIGURATION_KEY_IS_API] ?? false)) {
-            return static::CHANNEL_YVES;
+            return $this->getTranslator()->trans(static::CHANNEL_YVES);
         }
 
-        return static::CHANNEL_STOREFRONT_API;
+        return $this->getTranslator()->trans(static::CHANNEL_STOREFRONT_API);
     }
 
     /**

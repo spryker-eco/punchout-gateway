@@ -10,8 +10,13 @@ declare(strict_types = 1);
 namespace SprykerEco\Zed\PunchoutGateway\Business\StartUrl;
 
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 
 interface StartUrlValidatorInterface
 {
-    public function isFrontendStartUrl(PunchoutConnectionTransfer $punchoutConnectionTransfer, ?string $startUrl): bool;
+    public function isFrontendStartUrl(
+        PunchoutConnectionTransfer $punchoutConnectionTransfer,
+        PunchoutSessionTransfer $punchoutSessionTransfer,
+        ?string $startUrl,
+    ): bool;
 }
