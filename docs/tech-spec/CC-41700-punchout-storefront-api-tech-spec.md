@@ -10,8 +10,8 @@
 >   3. [x] Connection channel, persistence and Back Office: `isApi`, `frontendStartUrl` (D2, D12, D18), form, table, view page, JS toggle, translations. Depends on: 1.
 >   4. [x] Protocol flows per channel (Zed): channel checks (D13), session token generator, OCI token, start URL resolver, start URL check after a custom processor plugin, Yves `isApiRequest = false`. Depends on: 1, 3.
 >   5. [x] Token exchange and `punchout_session` grant: atomic consumption (D6), context read and Client method (D14), grant without refresh token and with the PunchOut marker (D4, D19), 3 OAuth plugins (D5, D7). Depends on: 1, 4.
->   6. [ ] Core extension point for the company user switch: `CompanyUserAuthRestApiExtension`, `CompanyUserAuthRestApi`, `OauthCompanyUser` (D19). Separate PR and release. Depends on: none.
->   7. [ ] PunchOut company user switch: Glue expander plugin, Zed provider plugin, `PunchoutIdCompanyUserGrantType` (D19). Depends on: 5, 6.
+>   6. [x] Core extension point for the company user switch: `OauthExtension`, `Oauth`, `CompanyUserAuthRestApi`, `OauthCompanyUser` (D19). Separate PR and release. Depends on: none.
+>   7. [ ] PunchOut company user switch: Client expander plugin and Client method, Zed provider plugin, `PunchoutIdCompanyUserGrantType` (D19). Depends on: 5, 6.
 >   8. [ ] Storefront API layer (Glue): resource files, controllers, processor, provider, cart attributes mapper plugin, error codes `4801`–`4803`. Depends on: 2, 4, 5.
 >   9. [ ] Demo shop wiring, integration tests and CI: Pyz dependency providers, demo connections and pages, suite and module CI, group D tests, `api:contract:coverage` (D17). Depends on: 7, 8.
 >   10. [ ] Packaging, documentation and release: `composer.json`, `dependency.json`, readme "Headless integration", `CHANGELOG.md` and release note (D16). Depends on: 1–9.
@@ -173,15 +173,17 @@ Without Yves, none of the three PunchOut steps works: setup or login, shopping s
 | D16 | Configuration key bugfix | The key constants change to the keys that the YAML produces (`integrations:punchout:…`). Values that the Back Office saved after commit `eb8372d` are already under these keys and take effect after the fix. No migration of values that were stored under the old keys (`punchout_gateway:…`). The GitHub release notes of the module version (linked from `CHANGELOG.md`) tell admins to save these settings again. The BC break is accepted, and the code has no fallback. The release note and the readme also state: (1) values that the Back Office saved since version 1.1.0 take effect after the update, so admins check them; (2) the Back Office setting is the only place for the PunchOut logging, in Zed and Yves; the environment value `PunchoutGatewayConstants::ENABLE_LOGGING` (`PUNCHOUT_GATEWAY_ENABLE_LOGGING`) has no effect any more, because the YAML default applies when no value is saved. Documentation only, no code change. |
 | D17 | Tests and CI | All tests are in the module, because they test the module and do not work without it. The module CI runs the Zed, Client, Service and Yves functional tests and the Glue unit tests (controllers, cart attributes mapper plugin). The Storefront API logic tests (processor, provider) need the generated resource classes, and the Storefront API integration tests with `#[CoversApiOperation]` need a booted Glue application. These two suites have their own `codeception.yml` in `tests/SprykerEcoTest/Glue/PunchoutGateway/StorefrontApi/`, and the suite CI runs them, as for `AgenticCommerce`. The suite CI also runs the gate `api:contract:coverage`. In addition, a manual end-to-end check uses the demo pages of the demo shop. See section 2.9. |
 | D18 | Frontend start URL validation | Only the Back Office form validates the URL (`https://` only). The Facade and the entity manager do not validate it. The demo console saves its Storefront API connections through the project `PunchoutDemoConnectionCreator` (entity manager, the same path as `createPunchoutConnection()`) with the local `http://` URL of the demo frontend page. |
-| D19 | Company user switch | The buyer selects another company user through the existing `POST /company-user-access-tokens`, as with the password grant. PunchOut needs no own selection endpoint. Today this path has no extension point: `CompanyUserAccessTokensStorefrontProcessor` builds the `OauthRequest` itself and sets no request context. The `idCompanyUser` grant always issues a refresh token and uses the global TTL (`IdCompanyUserGrantType.php:52`). So a PunchOut token would get a normal long-lived token. A new resource alone does not help, because the core endpoint accepts every `ROLE_USER` token. The fix is a generic extension point in core (section 2.2): (1) `CompanyUserAuthRestApi` runs a new plugin stack `CompanyUserAccessTokenOauthRequestExpanderPluginInterface` before `OauthClient::processAccessTokenRequest()`, with the claims of the current token. (2) The processor sets `GlueAuthenticationRequestContext` (`GLUE_STOREFRONT_API_APPLICATION`), so Oauth resolves the grant through `OauthRequestGrantTypeConfigurationProviderPluginInterface`. (3) `OauthCompanyUser` gets a provider plugin of this stack for `idCompanyUser`. The PunchOut module then: (a) adds `idPunchoutSession` and `punchoutExpiresAt` to the customer identifier of the `punchout_session` token. The Storefront API gets the decoded identifier as the claims (`IdentityRequestSubscriber.php:113-122`). (b) A Glue expander plugin copies both values from the claims into the `OauthRequest`. `GrantTypeExecutor` passes all transfer properties to the grant as request parameters. (c) A Zed provider plugin is applicable only for `idCompanyUser` with `idPunchoutSession`, and the project wires it before the core plugin. Its grant `PunchoutIdCompanyUserGrantType` extends `IdCompanyUserGrantType`. It issues no refresh token, sets the access token TTL to `punchoutExpiresAt` minus now (rejects when the end is reached), and adds both values to the new identifier. Thus a switched token stays a PunchOut token, also for the next switch, and the session cannot be extended. Validity: the first token uses `getStorefrontApiCustomerTokenTtl()` (D4). `punchoutExpiresAt` is the end of the first token, so every switched token ends at the same time. No new configuration is necessary. The legacy Glue REST resource (`CompanyUserAccessTokenReader`) gets the same plugin stack, because a project can still register `CompanyUserAccessTokensResourceRoutePlugin`. |
+| D19 | Company user switch | The buyer selects another company user through the existing `POST /company-user-access-tokens`, as with the password grant. PunchOut needs no own selection endpoint. Today this path has no extension point: `CompanyUserAccessTokensStorefrontProcessor` builds the `OauthRequest` itself and sets no request context. The `idCompanyUser` grant always issues a refresh token and uses the global TTL (`IdCompanyUserGrantType.php:52`). So a PunchOut token would get a normal long-lived token. A new resource alone does not help, because the core endpoint accepts every `ROLE_USER` token. The fix is a generic extension point in core (section 2.2): (1) `OauthClient::processAccessTokenRequest()` runs a new generic plugin stack `OauthRequestExpanderPluginInterface` (`OauthExtension`, Client layer) before the Zed request, for every grant type. A Client plugin cannot read the HTTP request. So `CompanyUserAuthRestApi` copies the claims of the current token into the new property `OauthRequest.identityClaims`. The claims go to Zed with the request, and the grants ignore them. (2) An expander plugin can set `GlueAuthenticationRequestContext` (`GLUE_STOREFRONT_API_APPLICATION`), so Oauth resolves the grant through `OauthRequestGrantTypeConfigurationProviderPluginInterface`. The core processor does not set the context. With the context, Oauth reads only `getOauthRequestGrantTypeConfigurationProviderPlugins()`, and projects wire `idCompanyUser` only in the old stack today. So a context set by the core processor would break the company user switch of every project that does not wire a new plugin (BC break in a minor release). (3) `OauthCompanyUser` gets a provider plugin of this stack for `idCompanyUser`, for other plugins that set the context. The PunchOut module then: (a) adds `idPunchoutSession` and `punchoutExpiresAt` to the customer identifier of the `punchout_session` token. The Storefront API gets the decoded identifier as the claims (`IdentityRequestSubscriber.php:113-122`). (b) A Client expander plugin delegates to `PunchoutGatewayClient::expandCompanyUserOauthRequest()`. For the grant type `idCompanyUser` with the marker in `OauthRequest.identityClaims`, the Client copies both values into the `OauthRequest` and sets the request context (`GLUE_STOREFRONT_API_APPLICATION`). It does nothing for other grant types and for a token without the marker, so a normal token keeps the old grant resolution. `GrantTypeExecutor` passes all transfer properties to the grant as request parameters. (c) A Zed provider plugin is applicable only for `idCompanyUser` with `idPunchoutSession`, and the project wires it before the core plugin. Its grant `PunchoutIdCompanyUserGrantType` extends `IdCompanyUserGrantType`. It issues no refresh token, sets the access token TTL to `punchoutExpiresAt` minus now (rejects when the end is reached), and adds both values to the new identifier. Thus a switched token stays a PunchOut token, also for the next switch, and the session cannot be extended. Validity: the first token uses `getStorefrontApiCustomerTokenTtl()` (D4). `punchoutExpiresAt` is the end of the first token, so every switched token ends at the same time. No new configuration is necessary. The legacy Glue REST resource (`CompanyUserAccessTokenReader`) also runs the stack through `OauthClient`, but it sets no `identityClaims`: its `RestRequest` has no claims of the token (decision of task 6). So the PunchOut plugin does nothing there. See the risk in section 2.10. |
 
 ### 2.2 Module Scope
 
-- New modules: `spryker/company-user-auth-rest-api-extension` (Glue plugin interface `CompanyUserAccessTokenOauthRequestExpanderPluginInterface`, D19).
+- New modules: none.
 - New layer in an existing module: `Glue/PunchoutGateway` in `spryker-eco/punchout-gateway` (controllers, API Platform processor and provider, cart attributes mapper plugin).
 - Existing modules to change:
-  - `spryker/company-user-auth-rest-api` (minor release, D19): `CompanyUserAccessTokensStorefrontProcessor` and the legacy `CompanyUserAccessTokenReader` run the new expander plugin stack with the claims of the current token, and set `GlueAuthenticationRequestContext` (`GLUE_STOREFRONT_API_APPLICATION`). Without plugins, the behaviour is unchanged.
-  - `spryker/oauth-company-user` (minor release, D19): new `IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` (`OauthRequestGrantTypeConfigurationProviderPluginInterface`, applicable for grant type `idCompanyUser`), because the processor now sets the request context. The existing `IdCompanyUserOauthGrantTypeConfigurationProviderPlugin` stays for callers without the context.
+  - `spryker/oauth-extension` (minor release, D19): new Client plugin interface `OauthRequestExpanderPluginInterface`.
+  - `spryker/oauth` (minor release, D19): `OauthClient::processAccessTokenRequest()` runs the stack `OauthDependencyProvider::getOauthRequestExpanderPlugins()` (Client) before the Zed request. New transfer property `OauthRequest.identityClaims`. Without plugins, the behaviour is unchanged.
+  - `spryker/company-user-auth-rest-api` (minor release, D19): `CompanyUserAccessTokensStorefrontProcessor` sets `OauthRequest.identityClaims` from the claims of the current token (`IdentityRequestSubscriber::ATTRIBUTE_OAUTH_IDENTITY_CLAIMS`). The processor does not set `GlueAuthenticationRequestContext`: an expander plugin sets it when necessary. The legacy `CompanyUserAccessTokenReader` does not change.
+  - `spryker/oauth-company-user` (minor release, D19): new `IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` (`OauthRequestGrantTypeConfigurationProviderPluginInterface`, applicable for grant type `idCompanyUser` and the request application `GLUE_STOREFRONT_API_APPLICATION`), for expander plugins that set the request context. The existing `IdCompanyUserOauthGrantTypeConfigurationProviderPlugin` stays for callers without the context.
   - `spryker-eco/punchout-gateway` (minor release):
     - `Shared`: transfer additions; configuration key constants fixed (D16); new configuration JSON keys `isApi`, `frontendStartUrl`; grant type constant.
     - `Service`: transfer-back form data builder and cXML setup response builder, moved from Yves.
@@ -190,7 +192,7 @@ Without Yves, none of the three PunchOut steps works: setup or login, shopping s
     - `Zed/Persistence`: atomic token consumption; `PunchoutConnectionMapper` maps `isApi` and `frontendStartUrl`.
     - `Zed/Communication`: connection form (radio group, frontend start URL field and validation, OCI method), connection table (column "Channel"), view page, new gateway action, 3 OAuth plugins.
     - `Zed` dependency provider: `OauthCustomerConnectorFacade` (new). The Customer facade is already provided.
-    - Company user switch (D19): `idPunchoutSession` and `punchoutExpiresAt` in the identifier of the `punchout_session` token, Glue `PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin`, Zed `PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` and `PunchoutIdCompanyUserGrantType`, transfer properties `OauthRequest.idPunchoutSession` and `OauthRequest.punchoutExpiresAt`.
+    - Company user switch (D19): `idPunchoutSession` and `punchoutExpiresAt` in the identifier of the `punchout_session` token, Client `PunchoutCompanyUserOauthRequestExpanderPlugin` and `PunchoutGatewayClient::expandCompanyUserOauthRequest()`, Zed `PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` and `PunchoutIdCompanyUserGrantType`, transfer properties `OauthRequest.idPunchoutSession`, `OauthRequest.punchoutExpiresAt` and `OauthRequest.identityClaims`.
     - `Zed` config: protocol-neutral session token methods (D15), customer token validity `getStorefrontApiCustomerTokenTtl()` (D4).
     - `assets/Zed/js/modules/main.js`: new channel toggle (show the frontend start URL field and make it mandatory for "Storefront API"; hide the OCI GET choice). `create.js` and `edit.js` call it, as they call `initProtocolTypeToggle()` today.
     - `data/translation/Zed/en_US.csv`, `de_DE.csv`: new Back Office labels and validation messages.
@@ -198,12 +200,12 @@ Without Yves, none of the three PunchOut steps works: setup or login, shopping s
     - `resources/api/storefront`: `punchout-cxml-setups.resource.yml`, `punchout-oci-logins.resource.yml`, `punchout-sessions.resource.yml`, `punchout-cart-transfers.resource.yml`, `carts.resource.yml` (extension).
     - `readme.md`: new section "Headless integration" (FR8, FR9, D11). The section also describes the company user switch with a PunchOut token (D19), the order of the provider plugins. It also explains the start URL check after a custom processor plugin (`ERROR_START_URL_INVALID`), and that the Back Office setting is the only place for the PunchOut logging (D16). The section also states that a project route with the same path overwrites a PunchOut operation, and that a project sets the customer token validity (`getStorefrontApiCustomerTokenTtl()`) to the average PunchOut session length of its buyers (D4). For the frontend, the section states that `POST /punchout-sessions` returns no refresh token. When the access token expires (`expiresIn`), the PunchOut session ends, and the frontend tells the buyer to start a new PunchOut session from the eProcurement system (D4).
     - `Yves`: the controllers set `isApiRequest = false`; `PunchoutFormDataBuilder`, the form handler plugins and `CxmlResponseBuilder` delegate to the moved Service code. No behaviour change.
-    - `composer.json`: `spryker-shop/customer-page` stays in `require`, because `Yves\...\Model\LoginModel` imports its classes. `spryker-shop/cart-page` (no PHP import, listed in `dependency.json` as "Adds a widget to the cart page") moves to `suggest`, and `dependency.json` removes it from `include` (an `include` entry declares a required dependency; only `suggest` marks it optional). The release note and the readme widget step tell Yves projects to require `spryker-shop/cart-page` themselves. New `require` entries: `spryker/company-user-auth-rest-api-extension`, `spryker/oauth-company-user` (base grant of `PunchoutIdCompanyUserGrantType`, with the minimum version of D19), `spryker/company-user-auth-rest-api` (minimum version of D19, as a `conflict` constraint, because the module does not call its classes), `spryker/oauth`, `spryker/oauth-extension`, `spryker/oauth-customer-connector`, `spryker/api-platform`, `spryker/carts-rest-api`, `spryker/carts-rest-api-extension`, `league/oauth2-server`. `spryker/customer` and `spryker/quote` are already required.
+    - `composer.json`: `spryker-shop/customer-page` stays in `require`, because `Yves\...\Model\LoginModel` imports its classes. `spryker-shop/cart-page` (no PHP import, listed in `dependency.json` as "Adds a widget to the cart page") moves to `suggest`, and `dependency.json` removes it from `include` (an `include` entry declares a required dependency; only `suggest` marks it optional). The release note and the readme widget step tell Yves projects to require `spryker-shop/cart-page` themselves. New `require` entries: `spryker/oauth-company-user` (base grant of `PunchoutIdCompanyUserGrantType`, with the minimum version of D19), `spryker/company-user-auth-rest-api` (minimum version of D19, as a `conflict` constraint, because the module does not call its classes), `spryker/oauth` and `spryker/oauth-extension` (minimum versions of D19), `spryker/oauth-customer-connector`, `spryker/api-platform`, `spryker/carts-rest-api`, `spryker/carts-rest-api-extension`, `league/oauth2-server`. `spryker/customer` and `spryker/quote` are already required.
     - `codeception.yml`, `.github/workflows/ci.yml`: Client and Glue suites, Glue unit tests, test run with a database service (D17).
-- Spryker modules that the module uses (no change): `oauth`, `oauth-extension`, `oauth-customer-connector`, `api-platform`, `carts-rest-api`, `carts-rest-api-extension`, `quote`, `customer`. `glue-storefront-api-application` is the runtime application of the API Platform resources. The module calls no class of it directly.
+- Spryker modules that the module uses: `oauth` and `oauth-extension` (changed by task 6, see above). No change: `oauth-customer-connector`, `api-platform`, `carts-rest-api`, `carts-rest-api-extension`, `quote`, `customer`. `glue-storefront-api-application` is the runtime application of the API Platform resources. The module calls no class of it directly.
 - Demo shop (`spryker/suite`), wiring only:
   - `src/Pyz/Oauth/src/Pyz/Zed/Oauth/OauthDependencyProvider.php`: grant type configuration provider plugin in `getOauthRequestGrantTypeConfigurationProviderPlugins()`, user provider and scope provider plugins. In the same stack, `PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` before `IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` (D19).
-  - `src/Pyz/CompanyUserAuthRestApi/src/Pyz/Glue/CompanyUserAuthRestApi/CompanyUserAuthRestApiDependencyProvider.php`: `PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin` (D19).
+  - `src/Pyz/Oauth/src/Pyz/Client/Oauth/OauthDependencyProvider.php`: `PunchoutCompanyUserOauthRequestExpanderPlugin` in `getOauthRequestExpanderPlugins()` (D19).
   - `src/Pyz/CartsRestApi/src/Pyz/Glue/CartsRestApi/CartsRestApiDependencyProvider.php`: `PunchoutRestCartAttributesMapperPlugin`.
   - `src/Pyz/PunchoutGateway/src/Pyz/Zed/PunchoutGateway/Communication/Console/PunchoutDemoConnectionCreateConsole.php` and `Business/DemoConnection/PunchoutDemoConnectionCreator.php`: two more demo connections (cXML and OCI) with the channel "Storefront API" and the local `http://` URL of the demo frontend page (D18). They need a new `sender_identity` and a new OCI `request_url` (for example `/punchout-gateway/oci/demo-api`), because of the unique constraints. The existing demo connections use `MyNewIdentity` and `/punchout-gateway/oci/demo`.
   - `public/Yves/`: two standalone demo pages, one for the eProcurement system simulator and one for the headless frontend.
@@ -233,8 +235,8 @@ Without Yves, none of the three PunchOut steps works: setup or login, shopping s
 ```mermaid
 flowchart TB
     PG["PunchoutGateway<br/>(spryker-eco, UPDATED, minor)"]
-    OAUTH["Oauth"]
-    OEXT["OauthExtension"]
+    OAUTH["Oauth<br/>(UPDATED, minor)"]
+    OEXT["OauthExtension<br/>(UPDATED, minor)"]
     OCC["OauthCustomerConnector"]
     CUST["Customer"]
     QUOTE["Quote"]
@@ -242,7 +244,6 @@ flowchart TB
     CRAE["CartsRestApiExtension"]
     API["ApiPlatform"]
     CUA["CompanyUserAuthRestApi<br/>(UPDATED, minor)"]
-    CUAE["CompanyUserAuthRestApiExtension<br/>(NEW)"]
     OCU["OauthCompanyUser<br/>(UPDATED, minor)"]
     PYZ["Suite project wiring<br/>(no release)"]
 
@@ -256,17 +257,18 @@ flowchart TB
     PG -.->|"Provides:<br/>PunchoutRestCartAttributesMapperPlugin"| CRA
     PG -->|"Implements:<br/>RestCartAttributesMapperPluginInterface"| CRAE
     PG -.->|"Uses:<br/>State\Processor\AbstractStorefrontProcessor<br/>State\Provider\AbstractStorefrontProvider"| API
-    PG -.->|"Provides:<br/>PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin"| CUA
-    PG -->|"Implements:<br/>CompanyUserAccessTokenOauthRequestExpanderPluginInterface"| CUAE
-    CUA -->|"Runs the stack of:<br/>CompanyUserAccessTokenOauthRequestExpanderPluginInterface"| CUAE
+    PG -.->|"Provides (Client):<br/>PunchoutCompanyUserOauthRequestExpanderPlugin"| OAUTH
+    PG -->|"Implements:<br/>OauthRequestExpanderPluginInterface"| OEXT
+    OAUTH -->|"Runs the stack of (Client):<br/>OauthRequestExpanderPluginInterface"| OEXT
+    CUA -.->|"Uses:<br/>OauthClient::processAccessTokenRequest()<br/>with OauthRequest.identityClaims"| OAUTH
     PG -.->|"Extends:<br/>IdCompanyUserGrantType"| OCU
     PG -.->|"Provides:<br/>PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin"| OAUTH
     OCU -.->|"Provides (new):<br/>IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin"| OAUTH
     PYZ -.->|"Uses:<br/>PunchoutGateway plugins, demo connections"| PG
 
     style PG fill:lightblue,stroke:#000,color:#000
-    style OAUTH fill:white,stroke:#000,color:#000
-    style OEXT fill:white,stroke:#000,color:#000
+    style OAUTH fill:lightyellow,stroke:#000,color:#000
+    style OEXT fill:lightyellow,stroke:#000,color:#000
     style OCC fill:white,stroke:#000,color:#000
     style CUST fill:white,stroke:#000,color:#000
     style QUOTE fill:white,stroke:#000,color:#000
@@ -274,7 +276,6 @@ flowchart TB
     style CRAE fill:white,stroke:#000,color:#000
     style API fill:white,stroke:#000,color:#000
     style CUA fill:lightyellow,stroke:#000,color:#000
-    style CUAE fill:lightgreen,stroke:#000,color:#000
     style OCU fill:lightyellow,stroke:#000,color:#000
     style PYZ fill:white,stroke:#000,color:#000
 ```
@@ -409,7 +410,8 @@ classDiagram
   - `PunchoutSessionStartResponse.punchoutSession`: the session of the read or consumed token. The Storefront API reads `punchoutSession.connection.protocolType`, `storeName` and `quote.uuid` from the response.
   - `OauthRequest.punchoutSessionToken`, `OauthUser.punchoutSessionToken`: the grant parameter `punchout_session_token`. The processor sets `OauthRequest.punchoutSessionToken` from the `sessionToken` attribute. `GrantTypeExecutor` sends `OauthRequest::toArray()` (snake_case keys) as the parsed body. The OAuth user repository fills `OauthUser` from it with `fromArray()`. The module declares the property on both transfers in its own transfer XML.
   - `OauthRequest.glueAuthenticationRequestContext`, `GlueAuthenticationRequestContext.requestApplication`: the request context of the grant (D5). The processor sets `requestApplication = GLUE_STOREFRONT_API_APPLICATION`. The module declares both properties in its own transfer XML, with the type of the owning declaration in `oauth`.
-  - `OauthRequest.idPunchoutSession`, `OauthRequest.punchoutExpiresAt`: the PunchOut marker and the end of the PunchOut session for the company user switch (D19). `PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin` sets them from the claims of the current token. `GrantTypeExecutor` sends them as the request parameters `id_punchout_session` and `punchout_expires_at`. The `punchout_session` user provider and `PunchoutIdCompanyUserGrantType` write the same two values (`id_punchout_session`, `punchout_expires_at`) into the user identifier JSON of the token.
+  - `OauthRequest.idPunchoutSession`, `OauthRequest.punchoutExpiresAt`: the PunchOut marker and the end of the PunchOut session for the company user switch (D19). `PunchoutGatewayClient::expandCompanyUserOauthRequest()` sets them from `OauthRequest.identityClaims`. `GrantTypeExecutor` sends them as the request parameters `id_punchout_session` and `punchout_expires_at`. The `punchout_session` user provider and `PunchoutIdCompanyUserGrantType` write the same two values (`id_punchout_session`, `punchout_expires_at`) into the user identifier JSON of the token.
+  - `OauthRequest.identityClaims`: the claims of the current token (the decoded user identifier). `CompanyUserAuthRestApi` sets it, and the Client method reads it (D19). The module declares it in its own transfer XML, with the type of the owning declaration in `oauth` (`array`, singular `identityClaims`).
   - `RestCartsAttributes.isPunchout`, `RestCartsAttributes.punchoutProtocol`: read-only cart attributes (FR7). `punchoutProtocol` is `cxml`, `oci` or `null`.
 - `OauthUser.userIdentifier` exists in `Oauth`. `OauthUser.customerReference` exists in `OauthCustomerConnector` (also in `OauthCompanyUser`), not in `Oauth`. The module declares `customerReference` in its own transfer XML. The user provider plugin sets `customerReference` before it delegates to `OauthCustomerConnectorFacade`.
 - Existing transfers are reused for the token: `PunchoutSessionStartRequest` and `PunchoutSessionStartResponse`. The solution design proposed the new transfers `PunchoutSessionToken` and `PunchoutSessionResponse`. They are not necessary.
@@ -424,7 +426,8 @@ New and changed components in `spryker-eco/punchout-gateway`:
 | Shared | `punchout_gateway.transfer.xml`: new properties (see 2.6) | Changed |
 | Shared | `PunchoutGatewayConfig`: key constants fixed (D16), `GRANT_TYPE_PUNCHOUT_SESSION`, `CONFIGURATION_KEY_IS_API`, `CONFIGURATION_KEY_FRONTEND_START_URL`, `FRONTEND_START_URL_SESSION_PARAMETER`, new error messages | Changed |
 | Service | `PunchoutGatewayService::buildPunchoutFormData()`, `buildCxmlSetupResponseXml()` (logic moved from Yves) | New |
-| Client | `PunchoutGatewayClient::getPunchoutSessionByToken()` | New |
+| Client | `PunchoutGatewayClient::getPunchoutSessionByToken()`, `expandCompanyUserOauthRequest()` (D19) | New |
+| Client | `Plugin\Oauth\PunchoutCompanyUserOauthRequestExpanderPlugin` (D19) | New |
 | Zed Business | Channel checker, start URL resolver, shared session token generator, token consumer | New |
 | Zed Business | `PunchoutGatewayFacade`: `consumePunchoutSessionToken()`, `getPunchoutSessionByToken()` | New |
 | Zed Business | `PunchoutCxmlSetupRequestProcessor` (channel check after the connection lookup, same `ERROR_CONNECTION_NOT_FOUND` response), `CxmlPunchoutResponseExpander` (start URL resolver), `CxmlPunchoutSessionResolver` and `OciPunchoutSessionResolver` (token generator), `PunchoutOciLoginProcessor` (channel check next to the method check, start URL resolver), `PunchoutSessionStarter` (Yves cXML start: accepts only a cXML session of a Yves connection) | Changed |
@@ -439,7 +442,6 @@ New and changed components in `spryker-eco/punchout-gateway`:
 | Glue | `Controller\CxmlSetupController`, `Controller\OciLoginController` (controllers of API Platform operations) | New |
 | Glue | `Api\Storefront\Processor\PunchoutSessionsStorefrontProcessor`, `Api\Storefront\Provider\PunchoutCartTransfersStorefrontProvider` | New |
 | Glue | `Plugin\CartsRestApi\PunchoutRestCartAttributesMapperPlugin` | New |
-| Glue | `Plugin\CompanyUserAuthRestApi\PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin` (D19) | New |
 | resources | `resources/api/storefront/punchout-cxml-setups.resource.yml`, `punchout-oci-logins.resource.yml`, `punchout-sessions.resource.yml`, `punchout-cart-transfers.resource.yml`, `carts.resource.yml` (extension); configuration YAML texts and token length maximum | New / changed |
 | assets, data, packaging, docs | `assets/Zed/js/modules/main.js`, `create.js`, `edit.js`, translation CSVs, `readme.md`, `composer.json`, `dependency.json`, `codeception.yml`, `.github/workflows/ci.yml` | Changed |
 | Yves | `CxmlController`, `OciController`: set `isApiRequest = false`. `PunchoutFormDataBuilder`, form handler plugins, `CxmlFormFieldBuilder`, `OciFormFieldBuilder`, cXML response builder: delegate to the Service | Changed |
@@ -599,8 +601,8 @@ sequenceDiagram
     actor S as Headless frontend
     participant IS as ApiPlatform IdentityRequestSubscriber
     participant R as CompanyUserAccessTokensStorefrontProcessor
-    participant EP as PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin
     participant OC as OauthClient
+    participant EP as PunchoutCompanyUserOauthRequestExpanderPlugin
     participant OF as OauthFacade
     participant CP as PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin
     participant G as PunchoutIdCompanyUserGrantType
@@ -608,9 +610,10 @@ sequenceDiagram
     S->>IS: POST /company-user-access-tokens {idCompanyUser} (Bearer PunchOut token)
     IS->>IS: validate token, claims = decoded user identifier (idPunchoutSession, punchoutExpiresAt)
     IS->>R: process()
-    R->>EP: expand(OauthRequest, claims)
-    EP-->>R: OauthRequest with idPunchoutSession, punchoutExpiresAt
-    R->>OC: processAccessTokenRequest() (grantType idCompanyUser, Storefront API context)
+    R->>OC: processAccessTokenRequest() (grantType idCompanyUser, identityClaims)
+    OC->>EP: expand(OauthRequest)
+    EP->>EP: PunchoutGatewayClient::expandCompanyUserOauthRequest()
+    EP-->>OC: OauthRequest with idPunchoutSession, punchoutExpiresAt, Storefront API context
     OC->>OF: processAccessTokenRequest() (Zed request)
     OF->>CP: isApplicable() (idCompanyUser and idPunchoutSession set)
     CP-->>OF: true, PunchoutIdCompanyUserGrantType
@@ -622,7 +625,7 @@ sequenceDiagram
     R-->>S: 201 {accessToken, tokenType, expiresIn}
 ```
 
-With a normal token, the claims have no marker. The expander plugin does not change the `OauthRequest`, `PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` is not applicable, and the core `IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` selects `IdCompanyUserGrantType`. The response is unchanged (D19).
+With a normal token, the claims have no marker. With another grant type, the plugin is not applicable. In both cases, the expander plugin does not change the `OauthRequest` and does not set the request context. So Oauth resolves the grant through the old stack (`IdCompanyUserOauthGrantTypeConfigurationProviderPlugin`), which selects `IdCompanyUserGrantType`. The response is unchanged (D19).
 
 ### 2.8 Module API Design
 
@@ -715,6 +718,21 @@ public function getPunchoutSessionByToken(
 
 Gateway: `GatewayController::getPunchoutSessionByTokenAction()`, path `/punchout-gateway/gateway/get-punchout-session-by-token`.
 
+```php
+/**
+ * Specification:
+ * - Does not make a Zed request.
+ * - Does nothing when `OauthRequestTransfer.grantType` is not `idCompanyUser`.
+ * - Does nothing when `OauthRequestTransfer.identityClaims` has no `id_punchout_session`.
+ * - Copies `id_punchout_session` and `punchout_expires_at` from the claims to `idPunchoutSession` and `punchoutExpiresAt`.
+ * - Sets `glueAuthenticationRequestContext.requestApplication` to `GLUE_STOREFRONT_API_APPLICATION`.
+ * - Returns the expanded `OauthRequestTransfer`.
+ *
+ * @api
+ */
+public function expandCompanyUserOauthRequest(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer;
+```
+
 #### Service `PunchoutGatewayServiceInterface`
 
 ```php
@@ -750,7 +768,7 @@ public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchou
 | `Zed\...\Communication\Plugin\Oauth\PunchoutSessionOauthUserProviderPlugin` | `OauthUserProviderPluginInterface` | `OauthDependencyProvider::getUserProviderPlugins()` | `accept()`: true for grant type `punchout_session`. `getUser()`: consumes the token (Business model of `consumePunchoutSessionToken()`); on success sets `customerReference`, calls `OauthCustomerConnectorFacade::getCustomerImpersonationOauthUser()` and adds `id_punchout_session` and `punchout_expires_at` (now plus `getStorefrontApiCustomerTokenTtl()`) to the customer identifier (D19); on failure returns `isSuccess=false`. The user provider adds the two values, because only it knows the session: the grant gets only the user identifier, and the token is already used at that point. A customer has only one PunchOut session at a time. |
 | `Zed\...\Communication\Plugin\Oauth\PunchoutSessionOauthScopeProviderPlugin` | `OauthScopeProviderPluginInterface` | `OauthDependencyProvider::getScopeProviderPlugins()` | `accept()`: true for grant type `punchout_session`. `getScopes()`: returns `OauthCustomerConnectorFacade::getScopes()` (plain customer scopes, not the impersonation scopes of `getCustomerImpersonationScopes()`). |
 | `Zed\...\Communication\Plugin\Oauth\PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin` | `OauthRequestGrantTypeConfigurationProviderPluginInterface` | `OauthDependencyProvider::getOauthRequestGrantTypeConfigurationProviderPlugins()`, before the core `idCompanyUser` plugin | `isApplicable()`: `true` only when `OauthRequest.grantType` is `idCompanyUser`, `OauthRequest.idPunchoutSession` is set and the request application is `GLUE_STOREFRONT_API_APPLICATION`. `getGrantTypeConfiguration()`: identifier `idCompanyUser`, `fullyQualifiedClassName` `PunchoutIdCompanyUserGrantType` (D19). |
-| `Glue\...\Plugin\CompanyUserAuthRestApi\PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin` | `CompanyUserAccessTokenOauthRequestExpanderPluginInterface` (new) | `CompanyUserAuthRestApiDependencyProvider` (Glue) | Copies `idPunchoutSession` and `punchoutExpiresAt` from the claims of the current token into the `OauthRequest`. Does nothing for a token without the marker (D19). |
+| `Client\...\Plugin\Oauth\PunchoutCompanyUserOauthRequestExpanderPlugin` | `OauthRequestExpanderPluginInterface` (new, `OauthExtension`) | `OauthDependencyProvider::getOauthRequestExpanderPlugins()` (Client) | Delegates to `PunchoutGatewayClient::expandCompanyUserOauthRequest()`. Does nothing for other grant types and for a token without the marker (D19). |
 | `Glue\...\Plugin\CartsRestApi\PunchoutRestCartAttributesMapperPlugin` | `RestCartAttributesMapperPluginInterface` | `CartsRestApiDependencyProvider::getRestCartAttributesMapperPlugins()` (Glue) | Sets `isPunchout` and `punchoutProtocol` from `QuoteTransfer.punchoutSession`. |
 
 `PunchoutSessionGrantType` (Zed Business, `League\Grant`): extends `League\OAuth2\Server\Grant\AbstractGrant` and implements `Spryker\Zed\Oauth\Business\Model\League\Grant\GrantTypeInterface` (`GrantTypeBuilder` requires it). Follows `CustomerImpersonationGrantType`. Requires the request parameter `punchout_session_token`. Throws `invalidRequest` when the parameter is missing. Calls `UserRepositoryInterface::getUserEntityByRequest()` (Zed `Oauth`), which runs the user provider plugins. Emits `USER_AUTHENTICATION_FAILED` and throws `invalidCredentials` when the user provider returns no user. Issues the access token with the validity `getStorefrontApiCustomerTokenTtl()` and no refresh token (D4). The user provider plugin adds the PunchOut marker to the customer identifier (D19).
@@ -827,6 +845,7 @@ Reference for groups C and D: `src/SprykerFeature/AgenticCommerce/tests/SprykerF
 | `PunchoutGatewayService::buildPunchoutFormData()` | cXML, OCI, no session, unsupported protocol, OCI `~TARGET` form target. |
 | `PunchoutGatewayService::buildCxmlSetupResponseXml()` | Success document, error document. |
 | `PunchoutGatewayClient::getPunchoutSessionByToken()` | Returns the Zed response through the gateway. |
+| `PunchoutGatewayClient::expandCompanyUserOauthRequest()` | Grant `idCompanyUser`, claims with the marker: both values and the Storefront API context in the `OauthRequest`. Claims without the marker: `OauthRequest` unchanged. Other grant type with the marker: `OauthRequest` unchanged. |
 | Existing Yves tests (form handler plugins, security header plugins, session writer) | All existing Yves tests pass. |
 
 #### B. Module Glue unit tests
@@ -837,7 +856,6 @@ The tests create the class with `new` and stubbed Client and Service classes. Th
 |---|---|
 | `Controller\CxmlSetupController` | Client success: `200`, `Content-Type: text/xml`, cXML `PunchOutSetupResponse` body. Client failure: `401`, cXML error document, no exception. The request transfer has `isApiRequest = true` and the raw XML body. |
 | `Controller\OciLoginController` | Client success: `302`, `Location` is the redirect URL. Client failure: `401`, empty body, no exception. The request transfer has `isApiRequest = true` and the form fields. |
-| `Plugin\CompanyUserAuthRestApi\PunchoutCompanyUserAccessTokenOauthRequestExpanderPlugin` | Claims with the marker: both values in the `OauthRequest`. Claims without the marker: `OauthRequest` unchanged. |
 | `Plugin\CartsRestApi\PunchoutRestCartAttributesMapperPlugin` | PunchOut quote: `isPunchout=true`, protocol. Quote without session: `false`, `null`. |
 
 #### C. Storefront API logic tests (tier 1)
@@ -888,7 +906,8 @@ Each test carries `#[CoversApiOperation]` for the operation and the status it as
 | The customer tokens stay valid after transfer-back. | Low | Accepted (D4). The grant issues only an access token with `getStorefrontApiCustomerTokenTtl()` (default `PT1H`), and no refresh token. The readme tells projects to set it to the average PunchOut session length. The frontend discards the tokens after the form submit. |
 | The customer identifier differs from password-grant tokens (company user context). | Low | Both paths run the same customer expanders: `Customer::get()` (password path) and `CustomerReader::getCustomerByCriteria()` with `withExpanders` (PunchOut path) call `customerExpander->expand()`. So both tokens carry the same default company user. The functional test compares the identifiers with a customer with 2 company users. |
 | The project does not wire the PunchOut expander plugin or the PunchOut provider plugin, or wires the provider plugin after the core plugin. Then a PunchOut token gets a normal long-lived token with a refresh token through `POST /company-user-access-tokens`. | Medium | The readme lists both plugins and the order. The suite integration test (group D) fails when the wiring is missing (D19). |
-| The core changes of D19 (`company-user-auth-rest-api`, `oauth-company-user`, new extension module) need a release before the module. | Medium | The module requires the minimum versions. The core changes are minor releases: without plugins, the behaviour is unchanged. |
+| The core changes of D19 (`oauth-extension`, `oauth`, `company-user-auth-rest-api`, `oauth-company-user`) need a release before the module. | Medium | The module requires the minimum versions. The core changes are minor releases: without plugins, the behaviour is unchanged. |
+| A project registers the legacy `CompanyUserAccessTokensResourceRoutePlugin` (Glue REST API). The legacy resource runs the expander plugins through `OauthClient`, but sets no `identityClaims` (decision of task 6). So the PunchOut plugin does nothing there. So a PunchOut token gets a normal long-lived token with a refresh token through the legacy `POST /company-user-access-tokens`. | Medium | Open, no mitigation decided yet. |
 | The JWT payload is readable by the frontend. It shows `idPunchoutSession` and `punchoutExpiresAt`. | Low | Same exposure as `id_customer`, which the identifier already contains. The values do not give access: the token signature protects them. |
 | A project with a custom `processorPluginClass` bypasses the token generator and the start URL resolver. They run only through the processor plugins (`resolveSession()`, `expandResponse()`). The channel check in the processors is not affected. | Low | For a Storefront API connection, the processors check the result after the plugin: cXML `startPageUrl` starts with `frontendStartUrl` and its `session` parameter is the non-empty session token, OCI session has a token. Otherwise error response and `ERROR_START_URL_INVALID` log with the plugin class. So a custom plugin cannot send the browser to Yves by mistake. The readme explains the check for projects with custom processor plugins. |
 | `CartsRestApiClient::findQuoteByUuid()` must return the quote with `punchoutSession`. Code check: `CartsRestApi` calls `QuoteFacade::findQuoteByUuid()`. The `Quote` `QuoteReader` runs `PunchoutSessionQuoteExpanderPlugin` (wired in the project `QuoteDependencyProvider::getQuoteExpanderPlugins()`). | Low | Confirm in the first Storefront API test of `punchout-cart-transfers`. |
