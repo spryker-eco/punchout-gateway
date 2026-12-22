@@ -4,6 +4,7 @@ include:
     - tests/SprykerEcoTest/Client/PunchoutGateway
     - tests/SprykerEcoTest/Yves/PunchoutGateway
     - tests/SprykerEcoTest/Service/PunchoutGateway
+    - tests/SprykerEcoTest/Glue/PunchoutGateway
 paths:
     tests: tests
     output: tests/_output

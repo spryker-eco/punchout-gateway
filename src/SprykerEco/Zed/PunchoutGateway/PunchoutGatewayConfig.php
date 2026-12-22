@@ -104,9 +104,9 @@ class PunchoutGatewayConfig extends AbstractBundleConfig
 
     /**
      * Specification:
-     * - Returns the validity of the access token that the `punchout_session` grant issues.
+     * - Returns the validity of the access tokens that the `punchout_session` grant and the PunchOut company user switch issue.
      * - The value is an ISO 8601 interval for `DateInterval`.
-     * - The grant issues no refresh token, so the PunchOut session ends when the access token expires.
+     * - The grants issue no refresh token, so the PunchOut session ends when the access token expires.
      * - Set the value to the average PunchOut session length of the buyers.
      *
      * @api

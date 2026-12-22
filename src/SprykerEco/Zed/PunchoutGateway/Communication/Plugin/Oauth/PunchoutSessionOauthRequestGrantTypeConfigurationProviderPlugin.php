@@ -28,11 +28,6 @@ use SprykerEco\Zed\PunchoutGateway\Business\League\Grant\PunchoutSessionGrantTyp
 class PunchoutSessionOauthRequestGrantTypeConfigurationProviderPlugin extends AbstractPlugin implements OauthRequestGrantTypeConfigurationProviderPluginInterface
 {
     /**
-     * @uses \Spryker\Glue\GlueStorefrontApiApplication\Plugin\GlueApplication\ApplicationIdentifierRequestBuilderPlugin::GLUE_STOREFRONT_API_APPLICATION
-     */
-    protected const string GLUE_STOREFRONT_API_APPLICATION = 'GLUE_STOREFRONT_API_APPLICATION';
-
-    /**
      * {@inheritDoc}
      * - Returns true only for the grant type `punchout_session` and a request of the Storefront API application.
      *
@@ -43,7 +38,7 @@ class PunchoutSessionOauthRequestGrantTypeConfigurationProviderPlugin extends Ab
         GlueAuthenticationRequestContextTransfer $glueAuthenticationRequestContextTransfer,
     ): bool {
         return $oauthRequestTransfer->getGrantType() === PunchoutGatewayConfig::GRANT_TYPE_PUNCHOUT_SESSION
-            && $glueAuthenticationRequestContextTransfer->getRequestApplication() === static::GLUE_STOREFRONT_API_APPLICATION;
+            && $glueAuthenticationRequestContextTransfer->getRequestApplication() === PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION;
     }
 
     /**
