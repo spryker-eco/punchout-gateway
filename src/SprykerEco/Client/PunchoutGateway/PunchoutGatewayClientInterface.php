@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Client\PunchoutGateway;
 
+use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
@@ -61,4 +62,17 @@ interface PunchoutGatewayClientInterface
     public function getPunchoutSessionByToken(
         PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer;
+
+    /**
+     * Specification:
+     * - Does not make a Zed request.
+     * - Does nothing when `OauthRequestTransfer.grantType` is not `idCompanyUser`.
+     * - Does nothing when `OauthRequestTransfer.identityClaims` has no `id_punchout_session`.
+     * - Copies `id_punchout_session` and `punchout_expires_at` from the claims to `idPunchoutSession` and `punchoutExpiresAt`.
+     * - Sets `glueAuthenticationRequestContext.requestApplication` to `GLUE_STOREFRONT_API_APPLICATION`.
+     * - Returns the expanded `OauthRequestTransfer`.
+     *
+     * @api
+     */
+    public function expandCompanyUserOauthRequest(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer;
 }

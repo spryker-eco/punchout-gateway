@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Client\PunchoutGateway;
 
+use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
@@ -71,5 +72,17 @@ class PunchoutGatewayClient extends AbstractClient implements PunchoutGatewayCli
         return $this->getFactory()
             ->createPunchoutGatewayStub()
             ->getPunchoutSessionByToken($punchoutSessionStartRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function expandCompanyUserOauthRequest(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer
+    {
+        return $this->getFactory()
+            ->createCompanyUserOauthRequestExpander()
+            ->expand($oauthRequestTransfer);
     }
 }

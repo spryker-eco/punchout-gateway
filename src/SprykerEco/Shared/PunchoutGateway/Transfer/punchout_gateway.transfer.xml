@@ -244,6 +244,7 @@
         <property name="name" type="string"/>
         <property name="expenses" type="Expense[]" singular="expense"/>
         <property name="priceMode" type="string"/>
+        <property name="customerReference" type="string"/>
     </transfer>
 
     <transfer name="Totals">
@@ -348,6 +349,14 @@
         <property name="idPunchoutSession" type="int" strict="true"/>
         <property name="punchoutExpiresAt" type="string" strict="true"/>
         <property name="glueAuthenticationRequestContext" type="GlueAuthenticationRequestContext"/>
+        <property name="identityClaims" type="array" singular="identityClaims" strict="true" description="The claims of the access token that authenticates the request, for example the decoded user identifier."/>
+    </transfer>
+
+    <transfer name="OauthResponse">
+        <property name="isValid" type="bool"/>
+        <property name="tokenType" type="string"/>
+        <property name="expiresIn" type="int"/>
+        <property name="accessToken" type="string"/>
     </transfer>
 
     <transfer name="GlueAuthenticationRequestContext">

@@ -11,6 +11,8 @@ namespace SprykerEco\Client\PunchoutGateway;
 
 use Spryker\Client\Kernel\AbstractFactory;
 use Spryker\Client\ZedRequest\ZedRequestClientInterface;
+use SprykerEco\Client\PunchoutGateway\Expander\CompanyUserOauthRequestExpander;
+use SprykerEco\Client\PunchoutGateway\Expander\CompanyUserOauthRequestExpanderInterface;
 use SprykerEco\Client\PunchoutGateway\Zed\PunchoutGatewayStub;
 use SprykerEco\Client\PunchoutGateway\Zed\PunchoutGatewayStubInterface;
 
@@ -21,6 +23,11 @@ class PunchoutGatewayFactory extends AbstractFactory
         return new PunchoutGatewayStub(
             $this->getZedRequestClient(),
         );
+    }
+
+    public function createCompanyUserOauthRequestExpander(): CompanyUserOauthRequestExpanderInterface
+    {
+        return new CompanyUserOauthRequestExpander();
     }
 
     public function getZedRequestClient(): ZedRequestClientInterface
