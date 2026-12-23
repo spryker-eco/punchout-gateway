@@ -62,14 +62,4 @@ interface PunchoutGatewayClientInterface
     public function getPunchoutSessionByToken(
         PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer;
-
-    /**
-     * Specification:
-     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `punchout_expires_at`.
-     * - Copies `punchout_expires_at` from the claims to `punchoutExpiresAt`.
-     * - Sets `glueAuthenticationRequestContext.requestApplication` to `GLUE_STOREFRONT_API_APPLICATION`.
-     *
-     * @api
-     */
-    public function expandCompanyUserOauthRequest(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer;
 }

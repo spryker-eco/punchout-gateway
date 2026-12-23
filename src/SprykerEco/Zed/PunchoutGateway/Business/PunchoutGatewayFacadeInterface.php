@@ -158,18 +158,6 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
-     * - Expires the session token with one conditional update. A used, expired or unknown token updates no row.
-     * - Returns isSuccess=false when no row was updated, the connection is inactive or not a Storefront API connection, or the customer is not found. The token stays expired.
-     * - Returns isSuccess=true with `customer`, `storeName` and `punchoutSession`.
-     *
-     * @api
-     */
-    public function consumePunchoutSessionToken(
-        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
-    ): PunchoutSessionStartResponseTransfer;
-
-    /**
-     * Specification:
      * - Finds the session of a valid token of an active Storefront API connection. Does not change the session.
      * - Returns isSuccess=false when no session is found.
      * - Returns isSuccess=true with `punchoutSession`, `storeName` and `quote`.

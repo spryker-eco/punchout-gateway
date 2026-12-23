@@ -14,21 +14,27 @@ use DateTime;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutCredentialTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
+use Generated\Shared\Transfer\QuoteTransfer;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutConnection;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutCredential;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutSession;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutSessionQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultCxmlProcessorPlugin;
 use SprykerEco\Zed\PunchoutGateway\Persistence\Mapper\PunchoutConnectionMapper;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepository;
+use SprykerTest\Shared\Customer\Helper\CustomerDataHelperTrait;
 use SprykerTest\Shared\Testify\Helper\DataCleanupHelperTrait;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
 
 class PunchoutGatewayDataHelper extends Module
 {
+    use CustomerDataHelperTrait;
     use DataCleanupHelperTrait;
     use LocatorHelperTrait;
+
+    protected const string FRONTEND_START_URL = 'https://frontend.example.com/punchout';
 
     public function havePunchoutConnection(array $seed = []): PunchoutConnectionTransfer
     {
@@ -135,5 +141,42 @@ class PunchoutGatewayDataHelper extends Module
         $sessionTransfer->setIdCustomer($entity->getFkCustomer());
 
         return $sessionTransfer;
+    }
+
+    /**
+     * @param array<string, mixed> $connectionSeed
+     * @param array<string, mixed> $sessionSeed
+     */
+    public function haveStorefrontApiPunchoutSession(array $connectionSeed = [], array $sessionSeed = []): PunchoutSessionTransfer
+    {
+        $storeTransfer = $this->getLocator()->store()->facade()->getAllStores()[0];
+        $customerTransfer = $this->getCustomerDataHelper()->haveConfirmedCustomer(['storeName' => $storeTransfer->getName()]);
+        $connectionTransfer = $this->havePunchoutConnection(array_merge([
+            'fk_store' => $storeTransfer->getIdStore(),
+            'protocol_type' => PunchoutGatewayConfig::PROTOCOL_TYPE_CXML,
+            'is_api' => true,
+            'frontend_start_url' => static::FRONTEND_START_URL,
+        ], $connectionSeed));
+        $quoteTransfer = $this->getLocator()->quote()->facade()->createQuote(
+            (new QuoteTransfer())
+                ->setName(uniqid('punchout_'))
+                ->setCustomer($customerTransfer)
+                ->setStore($storeTransfer)
+                ->setCurrency($this->getLocator()->currency()->facade()->fromIsoCode('EUR')),
+        )->getQuoteTransferOrFail();
+
+        return $this->havePunchoutSession(array_merge([
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
+            'fk_customer' => $customerTransfer->getIdCustomer(),
+            'fk_quote' => $quoteTransfer->getIdQuote(),
+        ], $sessionSeed));
+    }
+
+    public function isPunchoutSessionTokenValid(string $sessionToken): bool
+    {
+        return SpyPunchoutSessionQuery::create()
+            ->filterBySessionToken($sessionToken)
+            ->filterByValidTo(new DateTime(), Criteria::GREATER_THAN)
+            ->exists();
     }
 }

@@ -10,11 +10,12 @@ declare(strict_types = 1);
 namespace SprykerEco\Client\PunchoutGateway\Plugin\Oauth;
 
 use Generated\Shared\Transfer\OauthRequestTransfer;
+use Spryker\Client\Kernel\AbstractFactory;
 use Spryker\Client\Kernel\AbstractPlugin;
 use Spryker\Client\OauthExtension\Dependency\Plugin\OauthRequestExpanderPluginInterface;
 
 /**
- * @method \SprykerEco\Client\PunchoutGateway\PunchoutGatewayClientInterface getClient()
+ * @method \SprykerEco\Client\PunchoutGateway\PunchoutGatewayFactory getFactory()
  */
 class PunchoutCompanyUserOauthRequestExpanderPlugin extends AbstractPlugin implements OauthRequestExpanderPluginInterface
 {
@@ -27,6 +28,8 @@ class PunchoutCompanyUserOauthRequestExpanderPlugin extends AbstractPlugin imple
      */
     public function expand(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer
     {
-        return $this->getClient()->expandCompanyUserOauthRequest($oauthRequestTransfer);
+        return $this->getFactory()
+            ->createCompanyUserOauthRequestExpander()
+            ->expand($oauthRequestTransfer);
     }
 }
