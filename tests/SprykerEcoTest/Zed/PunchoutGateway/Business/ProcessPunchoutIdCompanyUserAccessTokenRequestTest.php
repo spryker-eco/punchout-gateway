@@ -10,11 +10,13 @@ declare(strict_types = 1);
 namespace SprykerEcoTest\Zed\PunchoutGateway\Business;
 
 use Codeception\Test\Unit;
+use DateInterval;
 use DateTimeImmutable;
 use Generated\Shared\Transfer\CompanyUserTransfer;
 use Generated\Shared\Transfer\GlueAuthenticationRequestContextTransfer;
 use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\OauthResponseTransfer;
+use Spryker\Zed\Oauth\OauthConfig;
 use Spryker\Zed\Oauth\OauthDependencyProvider;
 use Spryker\Zed\OauthCompanyUser\Communication\Plugin\Oauth\CompanyUserOauthScopeProviderPlugin;
 use Spryker\Zed\OauthCompanyUser\Communication\Plugin\Oauth\CompanyUserOauthUserProviderPlugin;
@@ -35,7 +37,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
 {
     use LocatorHelperTrait;
 
-    protected const string PUNCHOUT_EXPIRES_AT_REMAINING = '+1800 seconds';
+    protected const int PUNCHOUT_SESSION_REMAINING_SECONDS = 1800;
 
     protected const string PUNCHOUT_EXPIRES_AT_REACHED = '-1 minute';
 
@@ -58,11 +60,11 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $this->oauthClientIdentifier = $this->tester->haveOauthClient();
     }
 
-    public function testGivenPunchoutMarkerWhenRequestingCompanyUserAccessTokenThenAccessTokenWithCustomerTokenTtlWithoutRefreshTokenIsIssued(): void
+    public function testGivenPunchoutMarkerWhenRequestingCompanyUserAccessTokenThenAccessTokenUntilPunchoutSessionEndWithoutRefreshTokenIsIssued(): void
     {
         // Arrange
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
-        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
+        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(sprintf('+%d seconds', static::PUNCHOUT_SESSION_REMAINING_SECONDS));
 
         // Act
         $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
@@ -70,13 +72,13 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
         $this->assertNull($oauthResponseTransfer->getRefreshToken());
-        $this->assertEqualsWithDelta(PunchoutGatewayBusinessTester::CUSTOMER_TOKEN_TTL_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
+        $this->assertEqualsWithDelta(static::PUNCHOUT_SESSION_REMAINING_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
         $userIdentifier = $this->tester->decodeUserIdentifier($oauthResponseTransfer);
         $this->assertSame($punchoutExpiresAt, $userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]);
         $this->assertSame($companyUserTransfer->getUuid(), $userIdentifier[static::USER_IDENTIFIER_KEY_UUID_COMPANY_USER]);
     }
 
-    public function testGivenNoPunchoutMarkerWhenRequestingCompanyUserAccessTokenThenCoreGrantIssuesRefreshToken(): void
+    public function testGivenNoPunchoutMarkerWhenRequestingCompanyUserAccessTokenThenCoreGrantIssuesRefreshTokenWithGlobalTtl(): void
     {
         // Arrange
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
@@ -87,6 +89,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
         $this->assertNotNull($oauthResponseTransfer->getRefreshToken());
+        $this->assertEqualsWithDelta($this->getGlobalAccessTokenTtlInSeconds(), $oauthResponseTransfer->getExpiresIn(), 5);
         $this->assertArrayNotHasKey(PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT, $this->tester->decodeUserIdentifier($oauthResponseTransfer));
     }
 
@@ -95,7 +98,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         // Arrange
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
         $otherCompanyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
-        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
+        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(sprintf('+%d seconds', static::PUNCHOUT_SESSION_REMAINING_SECONDS));
 
         // Act
         $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $otherCompanyUserTransfer, $punchoutExpiresAt);
@@ -108,7 +111,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
     {
         // Arrange
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer(), false);
-        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
+        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(sprintf('+%d seconds', static::PUNCHOUT_SESSION_REMAINING_SECONDS));
 
         // Act
         $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
@@ -138,7 +141,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
             new IdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin(),
         ]);
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
-        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
+        $punchoutExpiresAt = $this->formatPunchoutExpiresAt(sprintf('+%d seconds', static::PUNCHOUT_SESSION_REMAINING_SECONDS));
 
         // Act
         $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
@@ -165,6 +168,11 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
             );
 
         return $this->getLocator()->oauth()->facade()->processAccessTokenRequest($oauthRequestTransfer);
+    }
+
+    protected function getGlobalAccessTokenTtlInSeconds(): int
+    {
+        return (new DateTimeImmutable('@0'))->add(new DateInterval((new OauthConfig())->getAccessTokenTTL()))->getTimestamp();
     }
 
     protected function formatPunchoutExpiresAt(string $modifier): string

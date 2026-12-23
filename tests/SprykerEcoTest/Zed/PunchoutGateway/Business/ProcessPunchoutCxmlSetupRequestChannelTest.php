@@ -16,8 +16,10 @@ use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig as ZedPunchoutGatewayConfig;
 use SprykerEcoTest\Zed\PunchoutGateway\Helper\CxmlRequestBuilder;
 use SprykerEcoTest\Zed\PunchoutGateway\Plugin\EmptySessionTokenCxmlProcessorPlugin;
+use SprykerEcoTest\Zed\PunchoutGateway\Plugin\NoStartUrlCxmlProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\Plugin\YvesStartUrlCxmlProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\PunchoutGatewayBusinessTester;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
@@ -36,8 +38,6 @@ class ProcessPunchoutCxmlSetupRequestChannelTest extends Unit
     protected const string SHARED_SECRET = 'test-secret';
 
     protected const string FRONTEND_START_URL = 'https://frontend.example.com/punchout';
-
-    protected const int STOREFRONT_API_TOKEN_VALIDITY_IN_SECONDS = 60;
 
     protected PunchoutGatewayBusinessTester $tester;
 
@@ -59,7 +59,10 @@ class ProcessPunchoutCxmlSetupRequestChannelTest extends Unit
 
         // Assert
         $this->assertTrue($responseTransfer->getIsSuccess(), $responseTransfer->getErrorMessage() ?? '');
-        $this->assertMatchesRegularExpression(sprintf('#^%s\?session=[0-9a-f]+$#', preg_quote(static::FRONTEND_START_URL, '#')), $responseTransfer->getStartPageUrl());
+        $this->assertMatchesRegularExpression(
+            sprintf('#^%s\?session=[0-9a-f]{%d}$#', preg_quote(static::FRONTEND_START_URL, '#'), (new ZedPunchoutGatewayConfig())->getSessionTokenLength()),
+            $responseTransfer->getStartPageUrl(),
+        );
         $this->assertSessionTokenValidityIsStorefrontApiValidity($responseTransfer);
     }
 
@@ -157,6 +160,27 @@ class ProcessPunchoutCxmlSetupRequestChannelTest extends Unit
         );
     }
 
+    public function testGivenStorefrontApiConnectionWithPluginThatSetsNoStartUrlWhenProcessingSetupRequestThenErrorIsReturnedAndLogged(): void
+    {
+        // Arrange
+        $rawXml = $this->haveConnectionAndCustomer([
+            'is_api' => true,
+            'frontend_start_url' => static::FRONTEND_START_URL,
+            'processor_plugin_class' => NoStartUrlCxmlProcessorPlugin::class,
+        ]);
+        $loggedErrors = $this->mockPunchoutLoggerErrors();
+
+        // Act
+        $responseTransfer = $this->processSetupRequest($rawXml, true);
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
+        $this->assertContains(
+            [PunchoutGatewayConfig::ERROR_START_URL_INVALID, [PunchoutGatewayConfig::LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS => NoStartUrlCxmlProcessorPlugin::class]],
+            $loggedErrors->getArrayCopy(),
+        );
+    }
+
     /**
      * @param array<string, mixed> $connectionSeed
      */
@@ -213,8 +237,9 @@ class ProcessPunchoutCxmlSetupRequestChannelTest extends Unit
         parse_str((string)parse_url($responseTransfer->getStartPageUrl(), PHP_URL_QUERY), $query);
         $sessionTransfer = $this->tester->findPunchoutSessionBySessionToken($query[PunchoutGatewayConfig::FRONTEND_START_URL_SESSION_PARAMETER]);
         $validityInSeconds = strtotime($sessionTransfer->getValidToOrFail()) - time();
+        $expectedValidityInSeconds = (new ZedPunchoutGatewayConfig())->getStorefrontApiSessionTokenValidityInSeconds();
 
-        $this->assertGreaterThan(static::STOREFRONT_API_TOKEN_VALIDITY_IN_SECONDS - 10, $validityInSeconds);
-        $this->assertLessThanOrEqual(static::STOREFRONT_API_TOKEN_VALIDITY_IN_SECONDS, $validityInSeconds);
+        $this->assertGreaterThan($expectedValidityInSeconds - 10, $validityInSeconds);
+        $this->assertLessThanOrEqual($expectedValidityInSeconds, $validityInSeconds);
     }
 }

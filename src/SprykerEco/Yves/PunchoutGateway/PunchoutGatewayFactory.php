@@ -18,6 +18,7 @@ use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\NullPunchoutLogger;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLogger;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
+use SprykerEco\Yves\PunchoutGateway\Dependency\Plugin\PunchoutSecurityUserCreatorPluginInterface;
 use SprykerEco\Yves\PunchoutGateway\Expander\OciSecurityHeaderExpander;
 use SprykerEco\Yves\PunchoutGateway\Expander\OciSecurityHeaderExpanderInterface;
 use SprykerEco\Yves\PunchoutGateway\Expander\PunchoutSecurityHeaderExpander;
@@ -89,6 +90,7 @@ class PunchoutGatewayFactory extends AbstractFactory
             $this->getCustomerClient(),
             $this->getQuoteClient(),
             $this->getSecurityTokenStorage(),
+            $this->getPunchoutSecurityUserCreatorPlugin(),
         );
     }
 
@@ -116,6 +118,11 @@ class PunchoutGatewayFactory extends AbstractFactory
     public function getPunchoutSecurityHeaderExpanderPlugins(): array
     {
         return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::PLUGINS_PUNCHOUT_SECURITY_HEADER_EXPANDER);
+    }
+
+    public function getPunchoutSecurityUserCreatorPlugin(): PunchoutSecurityUserCreatorPluginInterface
+    {
+        return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::PLUGIN_PUNCHOUT_SECURITY_USER_CREATOR);
     }
 
     public function getQuoteClient(): QuoteClientInterface

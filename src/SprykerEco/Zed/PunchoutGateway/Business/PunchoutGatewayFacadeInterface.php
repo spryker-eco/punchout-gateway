@@ -158,6 +158,7 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
+     * - Requires `PunchoutSessionStartRequestTransfer.sessionToken`.
      * - Finds the session of a valid token of an active Storefront API connection. Does not change the session.
      * - Returns isSuccess=false when no session is found.
      * - Returns isSuccess=true with `punchoutSession`, `storeName` and `quote`.

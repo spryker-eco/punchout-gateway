@@ -10,7 +10,6 @@ declare(strict_types = 1);
 namespace SprykerEco\Client\PunchoutGateway\Plugin\Oauth;
 
 use Generated\Shared\Transfer\OauthRequestTransfer;
-use Spryker\Client\Kernel\AbstractFactory;
 use Spryker\Client\Kernel\AbstractPlugin;
 use Spryker\Client\OauthExtension\Dependency\Plugin\OauthRequestExpanderPluginInterface;
 

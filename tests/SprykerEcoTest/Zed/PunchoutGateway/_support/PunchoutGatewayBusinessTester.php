@@ -16,6 +16,7 @@ use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\OauthAccessTokenValidationRequestTransfer;
 use Generated\Shared\Transfer\OauthClientTransfer;
 use Generated\Shared\Transfer\OauthResponseTransfer;
+use Generated\Shared\Transfer\OauthUserTransfer;
 
 /**
  * @method void wantTo($text)
@@ -63,7 +64,7 @@ class PunchoutGatewayBusinessTester extends Actor
         return json_decode((string)$validationResponseTransfer->getOauthUserId(), true);
     }
 
-    public function haveCompanyUserOfCustomer(CustomerTransfer $customerTransfer, bool $isActive = true): CompanyUserTransfer
+    public function haveCompanyUserOfCustomer(CustomerTransfer $customerTransfer, bool $isActive = true, bool $isDefault = false): CompanyUserTransfer
     {
         $companyTransfer = $this->haveCompany([
             CompanyTransfer::IS_ACTIVE => true,
@@ -74,6 +75,21 @@ class PunchoutGatewayBusinessTester extends Actor
             CompanyUserTransfer::FK_COMPANY => $companyTransfer->getIdCompany(),
             CompanyUserTransfer::CUSTOMER => $customerTransfer,
             CompanyUserTransfer::IS_ACTIVE => $isActive,
+            CompanyUserTransfer::IS_DEFAULT => $isDefault,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getPasswordGrantUserIdentifier(CustomerTransfer $customerTransfer, string $password): array
+    {
+        $oauthUserTransfer = $this->getLocator()->oauthCustomerConnector()->facade()->getCustomerOauthUser(
+            (new OauthUserTransfer())
+                ->setUsername($customerTransfer->getEmail())
+                ->setPassword($password),
+        );
+
+        return json_decode((string)$oauthUserTransfer->getUserIdentifier(), true);
     }
 }
