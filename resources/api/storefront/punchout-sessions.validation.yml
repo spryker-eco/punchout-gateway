@@ -1,0 +1,4 @@
+post:
+    sessionToken:
+        - NotBlank:
+              message: 'validation.not_blank'

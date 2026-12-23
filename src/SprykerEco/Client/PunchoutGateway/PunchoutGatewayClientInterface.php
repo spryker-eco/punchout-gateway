@@ -54,7 +54,7 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Makes a Zed request.
+     * - Sends the PunchOut session token to Zed to find its session.
      * - Returns the PunchOut session context of a valid token. See `PunchoutGatewayFacadeInterface::getPunchoutSessionByToken()`.
      *
      * @api
@@ -65,12 +65,9 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Does not make a Zed request.
-     * - Does nothing when `OauthRequestTransfer.grantType` is not `idCompanyUser`.
-     * - Does nothing when `OauthRequestTransfer.identityClaims` has no `id_punchout_session`.
+     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `id_punchout_session`.
      * - Copies `id_punchout_session` and `punchout_expires_at` from the claims to `idPunchoutSession` and `punchoutExpiresAt`.
      * - Sets `glueAuthenticationRequestContext.requestApplication` to `GLUE_STOREFRONT_API_APPLICATION`.
-     * - Returns the expanded `OauthRequestTransfer`.
      *
      * @api
      */
