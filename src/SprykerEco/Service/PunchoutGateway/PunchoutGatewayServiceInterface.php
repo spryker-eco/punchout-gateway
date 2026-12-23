@@ -13,13 +13,14 @@ use CXml\Model\CXml;
 use CXml\Model\Response\PunchOutSetupResponse;
 use CXml\Model\Status;
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
+use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 
 interface PunchoutGatewayServiceInterface
 {
     /**
      * Specification:
-     * - Encodes CXml object to XML string.
+     * - Serializes the `CXml` object to a cXML XML string.
      *
      * @api
      */
@@ -27,7 +28,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Decodes XML string to CXml object.
+     * - Deserializes the cXML XML string to a `CXml` object.
      *
      * @api
      */
@@ -35,7 +36,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Created a CXml object with a payload.
+     * - Creates a `CXml` object with the `PunchOutSetupResponse` as the payload.
      *
      * @api
      */
@@ -43,7 +44,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Created a CXml object with a status.
+     * - Creates a `CXml` object with the `Status` as the response status.
      *
      * @api
      */
@@ -51,8 +52,9 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Builds a cXML PunchOutOrderMessage XML string from the given QuoteTransfer.
-     * - Uses identities stored on QuoteTransfer.punchoutSession.punchoutData.cxmlSetupRequest (From/To swapped for outbound direction).
+     * - Builds the cXML `PunchOutOrderMessage` XML string from the quote items and the field mappings of the connection.
+     * - Uses the identities of `QuoteTransfer.punchoutSession.punchoutData.cxmlSetupRequest`, with `From` and `To` swapped.
+     * - Returns an empty string when the quote has no PunchOut session, no items or no cXML setup request.
      *
      * @api
      */
@@ -60,8 +62,8 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Returns all possible source field paths from all registered field mapper plugins.
-     * - Each string is a dot-separated path prefixed with the plugin key (e.g. "item.sku", "quote.customer.email").
+     * - Returns the source field paths of all registered field mapper plugins.
+     * - Each path is dot-separated and starts with the plugin key, for example `item.sku` or `quote.customer.email`.
      *
      * @api
      *
@@ -71,7 +73,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Returns all possible source field plugin keys (e.g. "item", "quote").
+     * - Returns the keys of all registered field mapper plugins, for example `item` and `quote`.
      *
      * @api
      *
@@ -81,7 +83,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Returns the list of supported cXML field keys available for mapping.
+     * - Returns the cXML field keys that a connection can map.
      *
      * @api
      *
@@ -91,7 +93,7 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Returns the list of supported OCI field keys available for mapping.
+     * - Returns the OCI field keys that a connection can map.
      *
      * @api
      *
@@ -101,10 +103,31 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Builds the OCI form data transfer from the quote, applying per-connection field-map overrides.
-     * - Returns null when the quote has no punchout session, no browser form post URL, or no OCI login request.
+     * - Builds the OCI form data from the quote items and the field mappings of the connection.
+     * - Sets `formTarget` from the OCI login field `~TARGET`.
+     * - Returns `null` when the quote has no PunchOut session, no browser form post URL or no OCI login request.
      *
      * @api
      */
     public function mapOciFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+
+    /**
+     * Specification:
+     * - Builds the transfer-back form data for the PunchOut protocol of the quote: cXML or OCI.
+     * - Returns `null` when the quote has no PunchOut session, the protocol is not supported or the form data is incomplete.
+     * - Does not run the Yves form handler plugins (`PunchoutFormHandlerPluginInterface`).
+     *
+     * @api
+     */
+    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+
+    /**
+     * Specification:
+     * - Builds the cXML `PunchOutSetupResponse` XML string from the transfer.
+     * - Builds a success document with `StartPage` = `PunchoutSetupResponseTransfer.startPageUrl` when `isSuccess` is `true`.
+     * - Builds a status document with `statusCode`, `statusText` and `errorMessage` when `isSuccess` is `false`.
+     *
+     * @api
+     */
+    public function buildCxmlSetupResponseXml(PunchoutSetupResponseTransfer $punchoutSetupResponseTransfer): string;
 }

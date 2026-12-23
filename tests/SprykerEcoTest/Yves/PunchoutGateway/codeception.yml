@@ -17,3 +17,9 @@ suites:
         modules:
             enabled:
                 - Asserts
+    Config:
+        path: Config
+        actor: PunchoutGatewayYvesTester
+        modules:
+            enabled:
+                - Asserts

@@ -21,6 +21,8 @@
         <property name="createdAt" type="string"/>
         <property name="updatedAt" type="string"/>
         <property name="mappings" type="string[]" singular="mapping" associative="true"/>
+        <property name="isApi" type="bool"/>
+        <property name="frontendStartUrl" type="string"/>
     </transfer>
 
     <transfer name="PunchoutCxmlConfiguration" strict="true">
@@ -58,6 +60,7 @@
         <property name="contact" type="PunchoutContact"/>
         <property name="shipTo" type="PunchoutAddress"/>
         <property name="items" type="PunchoutItem[]" singular="item"/>
+        <property name="isApiRequest" type="bool"/>
     </transfer>
 
     <transfer name="PunchoutOciLoginRequest" strict="true">
@@ -66,6 +69,7 @@
         <property name="idStore" type="int"/>
         <property name="formMethod" type="string"/>
         <property name="formData" type="string[]" associative="true" singular="formInput"/>
+        <property name="isApiRequest" type="bool"/>
     </transfer>
 
     <transfer name="PunchoutSetupRequest" strict="true">
@@ -160,6 +164,7 @@
         <property name="storeName" type="string"/>
         <property name="redirectUrl" type="string"/>
         <property name="quote" type="Quote"/>
+        <property name="punchoutSession" type="PunchoutSession"/>
     </transfer>
 
     <transfer name="PunchoutFormData" strict="true">
@@ -335,6 +340,31 @@
     <transfer name="Expense">
         <property name="type" type="string"/>
         <property name="sumGrossPrice" type="int"/>
+    </transfer>
+
+    <transfer name="OauthRequest">
+        <property name="grantType" type="string"/>
+        <property name="punchoutSessionToken" type="string" strict="true"/>
+        <property name="idPunchoutSession" type="int" strict="true"/>
+        <property name="punchoutExpiresAt" type="string" strict="true"/>
+        <property name="glueAuthenticationRequestContext" type="GlueAuthenticationRequestContext"/>
+    </transfer>
+
+    <transfer name="GlueAuthenticationRequestContext">
+        <property name="requestApplication" type="string"/>
+    </transfer>
+
+    <transfer name="OauthUser">
+        <property name="isSuccess" type="bool"/>
+        <property name="grantType" type="string"/>
+        <property name="userIdentifier" type="string"/>
+        <property name="customerReference" type="string"/>
+        <property name="punchoutSessionToken" type="string" strict="true"/>
+    </transfer>
+
+    <transfer name="RestCartsAttributes">
+        <property name="isPunchout" type="bool" strict="true"/>
+        <property name="punchoutProtocol" type="string" strict="true"/>
     </transfer>
 
 </transfers>

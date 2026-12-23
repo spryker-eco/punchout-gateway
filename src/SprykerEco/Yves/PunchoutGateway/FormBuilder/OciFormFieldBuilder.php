@@ -21,6 +21,6 @@ class OciFormFieldBuilder implements OciFormFieldBuilderInterface
 
     public function build(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
-        return $this->punchoutGatewayService->mapOciFormData($quoteTransfer);
+        return $this->punchoutGatewayService->buildPunchoutFormData($quoteTransfer);
     }
 }

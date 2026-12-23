@@ -16,6 +16,7 @@ use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionDataTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
+use SprykerEco\Service\PunchoutGateway\Mapper\CxmlPunchoutOrderMessageMapperInterface;
 use SprykerEco\Service\PunchoutGateway\Mapper\OciFormDataMapper;
 use SprykerEco\Service\PunchoutGateway\Mapper\Resolver\FieldValueResolver;
 use SprykerEco\Service\PunchoutGateway\Mapper\Resolver\MappingFieldResolver;
@@ -212,9 +213,10 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
         $mapper = new OciFormDataMapper($config, $resolver);
 
         $factoryMock = $this->getMockBuilder(PunchoutGatewayServiceFactory::class)
-            ->onlyMethods(['createOciFormDataMapper'])
+            ->onlyMethods(['createOciFormDataMapper', 'createCxmlPunchoutOrderMessageMapper'])
             ->getMock();
         $factoryMock->method('createOciFormDataMapper')->willReturn($mapper);
+        $factoryMock->method('createCxmlPunchoutOrderMessageMapper')->willReturn($this->createMock(CxmlPunchoutOrderMessageMapperInterface::class));
 
         $service = $this->getMockBuilder(PunchoutGatewayService::class)
             ->onlyMethods(['getFactory'])

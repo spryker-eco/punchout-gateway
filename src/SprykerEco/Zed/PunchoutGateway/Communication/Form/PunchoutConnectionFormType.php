@@ -12,6 +12,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Communication\Form;
 use Exception;
 use Generated\Shared\Transfer\PunchoutConnectionCriteriaTransfer;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
+use Generated\Shared\Transfer\PunchoutOciConfigurationTransfer;
 use Spryker\Zed\Kernel\Communication\Form\AbstractType;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -23,9 +24,11 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Component\Validator\Constraints\Url;
 
 /**
  * @method \SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterface getRepository()
@@ -63,6 +66,16 @@ class PunchoutConnectionFormType extends AbstractType
 
     public const string FIELD_OCI_CONFIGURATION = PunchoutConnectionTransfer::OCI_CONFIGURATION;
 
+    protected const string FIELD_IS_API = PunchoutConnectionTransfer::IS_API;
+
+    protected const string FIELD_FRONTEND_START_URL = PunchoutConnectionTransfer::FRONTEND_START_URL;
+
+    protected const string FIELD_OCI_FORM_METHOD = PunchoutOciConfigurationTransfer::FORM_METHOD;
+
+    protected const string VALIDATION_GROUP_STOREFRONT_API = 'storefront_api';
+
+    protected const string PROTOCOL_HTTPS = 'https';
+
     /**
      * @param array<string, mixed> $options
      */
@@ -71,6 +84,8 @@ class PunchoutConnectionFormType extends AbstractType
         $this->addNameField($builder)
             ->addIdStoreField($builder, $options)
             ->addProtocolTypeField($builder, $options)
+            ->addIsApiField($builder)
+            ->addFrontendStartUrlField($builder)
             ->addProcessorPluginClassField($builder, $options)
             ->addIsActiveField($builder)
             ->addAllowIframeField($builder);
@@ -81,6 +96,10 @@ class PunchoutConnectionFormType extends AbstractType
 
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($options) {
             $this->addProtocolConfigurationFields($event, $options[PunchoutCxmlConfigurationFormType::OPTION_IS_CREATE], $options[static::OPTION_ID_PUNCHOUT_CONNECTION], $options);
+        });
+
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
+            $this->replaceOciFormMethodForStorefrontApi($event);
         });
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($options) {
@@ -102,7 +121,78 @@ class PunchoutConnectionFormType extends AbstractType
             PunchoutCxmlConfigurationFormType::OPTION_SOURCE_SUGGESTIONS_URL => '',
             PunchoutCxmlConfigurationFormType::OPTION_SOURCE_FIELD_NAMES => [],
             PunchoutOciConfigurationFormType::OPTION_OCI_FIELD_CHOICES => [],
+            'validation_groups' => function (FormInterface $form): array {
+                return $this->getValidationGroups($form);
+            },
         ]);
+    }
+
+    /**
+     * @return array<string>
+     */
+    protected function getValidationGroups(FormInterface $form): array
+    {
+        if ($form->get(static::FIELD_IS_API)->getData() !== true) {
+            return [Constraint::DEFAULT_GROUP];
+        }
+
+        return [Constraint::DEFAULT_GROUP, static::VALIDATION_GROUP_STOREFRONT_API];
+    }
+
+    protected function addIsApiField(FormBuilderInterface $builder): static
+    {
+        $builder->add(static::FIELD_IS_API, ChoiceType::class, [
+            'label' => 'Channel',
+            'required' => true,
+            'expanded' => true,
+            'multiple' => false,
+            'choices' => [
+                'Channel: Yves' => false,
+                'Channel: Storefront API' => true,
+            ],
+            'empty_data' => '0',
+        ]);
+
+        return $this;
+    }
+
+    protected function addFrontendStartUrlField(FormBuilderInterface $builder): static
+    {
+        $builder->add(static::FIELD_FRONTEND_START_URL, TextType::class, [
+            'label' => 'Frontend start URL',
+            'required' => false,
+            'help' => 'The URL of the frontend PunchOut page. Only https:// URLs are allowed.',
+            'constraints' => [
+                new NotBlank(groups: [static::VALIDATION_GROUP_STOREFRONT_API]),
+                new Url(
+                    message: 'Enter an absolute https:// URL.',
+                    protocols: [static::PROTOCOL_HTTPS],
+                    groups: [static::VALIDATION_GROUP_STOREFRONT_API],
+                ),
+            ],
+        ]);
+
+        return $this;
+    }
+
+    protected function replaceOciFormMethodForStorefrontApi(FormEvent $event): void
+    {
+        $data = $event->getData();
+
+        if (!is_array($data) || !(bool)($data[static::FIELD_IS_API] ?? false)) {
+            return;
+        }
+
+        if (!is_array($data[static::FIELD_OCI_CONFIGURATION] ?? null)) {
+            return;
+        }
+
+        if (($data[static::FIELD_OCI_CONFIGURATION][static::FIELD_OCI_FORM_METHOD] ?? null) === PunchoutGatewayConfig::OCI_DEFAULT_FORM_METHOD) {
+            return;
+        }
+
+        $data[static::FIELD_OCI_CONFIGURATION][static::FIELD_OCI_FORM_METHOD] = PunchoutGatewayConfig::OCI_DEFAULT_FORM_METHOD;
+        $event->setData($data);
     }
 
     protected function addNameField(FormBuilderInterface $builder): static

@@ -26,7 +26,6 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Creates a new punchout connection and persists it to the database.
-     * - Encodes protocol-specific configuration (cXML/OCI) into the configuration column.
      * - Returns the transfer with the generated ID.
      *
      * @api
@@ -36,7 +35,6 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Updates an existing punchout connection identified by idPunchoutConnection.
-     * - Encodes protocol-specific configuration (cXML/OCI) into the configuration column.
      * - Returns the updated transfer.
      *
      * @api
@@ -118,13 +116,11 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
-     * - Parses the raw cXML from the setup request transfer.
-     * - Authenticates the sender against stored punchout connections.
-     * - Resolves customer via customer resolver plugins.
-     * - Builds quote with cart data from the setup request.
-     * - Persists punchout session linked to the quote.
-     * - Builds and returns the cXML response.
-     * - Returns an error response if authentication or customer resolution fails.
+     * - Returns the unknown connection error when `connection.isApi` differs from `isApiRequest` or a Storefront API connection has no `frontendStartUrl`.
+     * - Authenticates the cXML sender and resolves the customer via customer resolver plugins.
+     * - Persists the punchout session linked to the quote.
+     * - Returns the cXML response with `startPageUrl` `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise `/punchout-cxml-start?session={token}`.
+     * - Returns an error response if authentication, customer resolution or the start URL check after the processor plugin fails.
      *
      * @api
      */
@@ -134,12 +130,11 @@ interface PunchoutGatewayFacadeInterface
 
     /**
      * Specification:
-     * - Authenticates the OCI login request via username/password credentials.
-     * - Resolves customer via customer resolver plugins.
-     * - Builds quote for the punchout session.
-     * - Persists punchout session linked to the quote.
-     * - Returns a response with startPageUrl for redirect.
-     * - Returns an error response if authentication or customer resolution fails.
+     * - Returns `ERROR_CONNECTION_NOT_FOUND` when `connection.isApi` differs from `isApiRequest` or a Storefront API connection has no `frontendStartUrl`.
+     * - Authenticates the OCI login request via username/password credentials and resolves the customer via customer resolver plugins.
+     * - Persists the punchout session with a session token, linked to the quote.
+     * - Returns `redirectUrl` `{frontendStartUrl}?session={token}` for a Storefront API connection, otherwise `getOciDefaultStartUrl()`.
+     * - Returns an error response if authentication or customer resolution fails, or the session has no token after the processor plugin.
      *
      * @api
      */
@@ -150,10 +145,9 @@ interface PunchoutGatewayFacadeInterface
     /**
      * Specification:
      * - Finds a punchout session by session token.
-     * - Validates the session has not expired (valid_to > now).
-     * - Validates the associated connection is active.
-     * - Resolves the customer by ID from the session.
-     * - Resolves the store name from the connection.
+     * - Validates that the session is not expired and the connection is active.
+     * - Validates that the session is a cXML session of a Yves connection.
+     * - Resolves the customer from the session and the store name from the connection.
      * - Returns isSuccess=false with errorMessage if any validation fails.
      *
      * @api

@@ -7,4 +7,5 @@ document.addEventListener('DOMContentLoaded', function () {
         {id: 'cxml-config-section', type: 'cxml'},
         {id: 'oci-config-section', type: 'oci'}
     ]);
+    main.initChannelToggle();
 });

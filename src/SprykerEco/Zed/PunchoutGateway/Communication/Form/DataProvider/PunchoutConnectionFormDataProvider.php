@@ -36,7 +36,7 @@ class PunchoutConnectionFormDataProvider
     public function getData(?PunchoutConnectionTransfer $punchoutConnectionTransfer = null): array
     {
         if ($punchoutConnectionTransfer === null) {
-            return [];
+            return [PunchoutConnectionTransfer::IS_API => false];
         }
 
         $punchoutConnectionTransfer = clone $punchoutConnectionTransfer;

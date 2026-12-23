@@ -25,6 +25,14 @@ class PunchoutLogger implements PunchoutLoggerInterface
 {
     use LoggerTrait;
 
+    /**
+     * @var list<string>
+     */
+    protected const array SESSION_TOKEN_CONTEXT_KEYS = [
+        PunchoutSessionTransfer::SESSION_TOKEN,
+        'session_token',
+    ];
+
     public function logRequestReceived(PunchoutCxmlSetupRequestTransfer $punchoutSetupRequestTransfer): void
     {
         $this->getLogger()->info('PunchOut setup request received', [
@@ -112,7 +120,7 @@ class PunchoutLogger implements PunchoutLoggerInterface
     {
         $this->getLogger()->error(
             'PunchOut session start failed',
-            $this->sanitizeContext($sessionStartResponseTransfer->toArray()),
+            $this->sanitizeContext($sessionStartResponseTransfer->toArray(camelCasedKeys: true)),
         );
     }
 
@@ -120,7 +128,7 @@ class PunchoutLogger implements PunchoutLoggerInterface
     {
         $this->getLogger()->info(
             'PunchOut session start successfully',
-            $this->sanitizeContext($sessionStartResponseTransfer->toArray()),
+            $this->sanitizeContext($sessionStartResponseTransfer->toArray(camelCasedKeys: true)),
         );
     }
 
@@ -140,6 +148,28 @@ class PunchoutLogger implements PunchoutLoggerInterface
                     CustomerTransfer::CUSTOMER_REFERENCE,
                 ]),
             );
+        }
+
+        return $this->removeSessionTokens($context);
+    }
+
+    /**
+     * @param array<mixed> $context
+     *
+     * @return array<mixed>
+     */
+    protected function removeSessionTokens(array $context): array
+    {
+        foreach ($context as $key => $value) {
+            if (in_array($key, static::SESSION_TOKEN_CONTEXT_KEYS, true)) {
+                unset($context[$key]);
+
+                continue;
+            }
+
+            if (is_array($value)) {
+                $context[$key] = $this->removeSessionTokens($value);
+            }
         }
 
         return $context;

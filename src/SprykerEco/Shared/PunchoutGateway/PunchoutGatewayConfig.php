@@ -61,6 +61,12 @@ interface PunchoutGatewayConfig
 
     public const string ERROR_SESSION_CREATION_FAILED = 'Session creation failed.';
 
+    public const string ERROR_CONNECTION_CHANNEL_MISMATCH = 'The isApi flag of the connection does not match the request channel.';
+
+    public const string ERROR_FRONTEND_START_URL_MISSING = 'The Storefront API connection has no frontend start URL.';
+
+    public const string ERROR_START_URL_INVALID = 'After the processor plugin, the start URL does not point to the frontend start URL, or the session has no token.';
+
     public const string DEFAULT_CXML_CREDENTIAL_DOMAIN = 'DUNS';
 
     public const string DEFAULT_CXML_LANGUAGE = 'en-US';
@@ -125,11 +131,23 @@ interface PunchoutGatewayConfig
 
     public const string CONFIGURATION_KEY_PASSWORD_FIELD = 'passwordField';
 
-    public const string CONFIGURATION_KEY_ENABLE_LOGGING = 'punchout_gateway:general:logging:enable_logging';
+    public const string CONFIGURATION_KEY_ENABLE_LOGGING = 'integrations:punchout:logging:enable_logging';
 
-    public const string CONFIGURATION_KEY_CXML_SESSION_START_URL_VALIDITY_IN_SECONDS = 'punchout_gateway:cxml:session:start_url_validity_in_seconds';
+    public const string CONFIGURATION_KEY_CXML_SESSION_START_URL_VALIDITY_IN_SECONDS = 'integrations:punchout:session:start_url_validity_in_seconds';
 
-    public const string CONFIGURATION_KEY_CXML_SESSION_TOKEN_LENGTH = 'punchout_gateway:cxml:session:token_length';
+    public const string CONFIGURATION_KEY_CXML_SESSION_TOKEN_LENGTH = 'integrations:punchout:session:token_length';
+
+    public const string CONFIGURATION_KEY_IS_API = 'isApi';
+
+    public const string CONFIGURATION_KEY_FRONTEND_START_URL = 'frontendStartUrl';
+
+    public const string GRANT_TYPE_PUNCHOUT_SESSION = 'punchout_session';
+
+    public const string FRONTEND_START_URL_SESSION_PARAMETER = 'session';
+
+    public const int SESSION_TOKEN_LOG_PREFIX_LENGTH = 6;
+
+    public const string LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS = 'processorPluginClass';
 
     public const string DIRECTIVE_FRAME_ANCESTORS = 'frame-ancestors';
 

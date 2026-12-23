@@ -18,6 +18,7 @@ use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutConnection;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutCredential;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutSession;
 use Orm\Zed\PunchoutGateway\Persistence\SpyPunchoutSessionQuery;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultCxmlProcessorPlugin;
 use SprykerEco\Zed\PunchoutGateway\Persistence\Mapper\PunchoutConnectionMapper;
 use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepository;
@@ -37,7 +38,11 @@ class PunchoutGatewayDataHelper extends Module
         $sharedSecret = $seed['shared_secret'] ?? 'test-secret';
         $sharedSecret = password_hash($sharedSecret, PASSWORD_DEFAULT);
 
-        $configuration = $seed['configuration'] ?? json_encode(['senderSharedSecret' => $sharedSecret]);
+        $configuration = $seed['configuration'] ?? json_encode(array_filter([
+            'senderSharedSecret' => $sharedSecret,
+            PunchoutGatewayConfig::CONFIGURATION_KEY_IS_API => $seed['is_api'] ?? null,
+            PunchoutGatewayConfig::CONFIGURATION_KEY_FRONTEND_START_URL => $seed['frontend_start_url'] ?? null,
+        ], fn ($value): bool => $value !== null));
 
         $entity = new SpyPunchoutConnection();
         $entity->setName($seed['name'] ?? sprintf('TestConnection_%s', uniqid()));

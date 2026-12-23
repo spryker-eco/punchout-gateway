@@ -35,6 +35,16 @@
                         <td>{{ punchoutConnection.protocolType | upper }}</td>
                     </tr>
                     <tr>
+                        <th>{{ 'Channel' | trans }}</th>
+                        <td>{{ (punchoutConnection.isApi ? 'Channel: Storefront API' : 'Channel: Yves') | trans }}</td>
+                    </tr>
+                    {% if punchoutConnection.isApi %}
+                        <tr>
+                            <th>{{ 'Frontend start URL' | trans }}</th>
+                            <td>{{ punchoutConnection.frontendStartUrl }}</td>
+                        </tr>
+                    {% endif %}
+                    <tr>
                         <th>{{ 'Status' | trans }}</th>
                         <td>
                             {% if punchoutConnection.isActive %}

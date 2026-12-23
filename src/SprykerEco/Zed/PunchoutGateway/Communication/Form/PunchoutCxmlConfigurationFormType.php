@@ -103,7 +103,11 @@ class PunchoutCxmlConfigurationFormType extends AbstractType
         $options = [
             'label' => 'Sender Identity',
             'required' => $isCxml || !$isCreate,
-            'attr' => ['placeholder' => 'e.g. MyCompanyDomain'],
+            'attr' => [
+                'placeholder' => 'e.g. MyCompanyDomain',
+                'autocomplete' => 'off',
+                'data-1p-ignore' => true,
+            ],
         ];
 
         if ($isCxml || !$isCreate) {
@@ -198,6 +202,7 @@ class PunchoutCxmlConfigurationFormType extends AbstractType
             'attr' => [
                 'placeholder' => $isCreate ? '' : 'Leave blank to keep current secret',
                 'autocomplete' => 'new-password',
+                'data-1p-ignore' => true,
             ],
         ];
 

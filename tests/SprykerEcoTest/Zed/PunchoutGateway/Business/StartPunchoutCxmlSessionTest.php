@@ -16,7 +16,10 @@ use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
+use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultCxmlProcessorPlugin;
+use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultOciProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\PunchoutGatewayBusinessTester;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
 
@@ -48,6 +51,28 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         $this->assertFalse($responseTransfer->getIsSuccess());
         $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+    }
+
+    public function testStartCxmlSessionWithUnknownTokenLogsOnlyTheTokenPrefix(): void
+    {
+        // Arrange
+        $sessionToken = sprintf('abcdef_unknown_token_%s', uniqid());
+        $punchoutLoggerMock = $this->createMock(PunchoutLoggerInterface::class);
+        $punchoutLoggerMock->expects($this->once())
+            ->method('logGenericErrorMessage')
+            ->with(
+                SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
+                ['tokenPrefix' => 'abcdef'],
+            );
+        $this->tester->mockFactoryMethod('getPunchoutLogger', $punchoutLoggerMock);
+
+        // Act
+        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession(
+            $this->buildSessionStartRequest($sessionToken),
+        );
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
     }
 
     public function testStartCxmlSessionWithExpiredSessionReturnsError(): void
@@ -91,6 +116,35 @@ class StartPunchoutCxmlSessionTest extends Unit
         $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
+    public function testStartCxmlSessionWithSessionOfStorefrontApiConnectionReturnsError(): void
+    {
+        // Arrange
+        $sessionToken = $this->haveSessionForConnection(['is_api' => true, 'frontend_start_url' => 'https://frontend.example.com/punchout']);
+
+        // Act
+        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession($this->buildSessionStartRequest($sessionToken));
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
+        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+    }
+
+    public function testStartCxmlSessionWithOciSessionReturnsError(): void
+    {
+        // Arrange
+        $sessionToken = $this->haveSessionForConnection([
+            'protocol_type' => SharedPunchoutGatewayConfig::PROTOCOL_TYPE_OCI,
+            'processor_plugin_class' => DefaultOciProcessorPlugin::class,
+        ]);
+
+        // Act
+        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession($this->buildSessionStartRequest($sessionToken));
+
+        // Assert
+        $this->assertFalse($responseTransfer->getIsSuccess());
+        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+    }
+
     public function testStartCxmlSessionWithQuoteReturnsSuccessfulResponse(): void
     {
         $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
@@ -115,6 +169,21 @@ class StartPunchoutCxmlSessionTest extends Unit
         $this->assertSame($quoteTransfer->getIdQuote(), $responseTransfer->getQuote()->getIdQuote());
         // Quote's customer is overridden with the freshly resolved customer
         $this->assertSame($customerTransfer->getIdCustomer(), $responseTransfer->getQuote()->getCustomer()->getIdCustomer());
+    }
+
+    /**
+     * @param array<string, mixed> $connectionSeed
+     */
+    protected function haveSessionForConnection(array $connectionSeed): string
+    {
+        $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
+        $connectionTransfer = $this->createCxmlConnection($connectionSeed);
+
+        return $this->tester->havePunchoutSession([
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
+            'fk_customer' => $customerTransfer->getIdCustomer(),
+            'fk_quote' => $this->createQuoteForCustomer($customerTransfer)->getIdQuote(),
+        ])->getSessionTokenOrFail();
     }
 
     protected function buildSessionStartRequest(string $sessionToken): PunchoutSessionStartRequestTransfer

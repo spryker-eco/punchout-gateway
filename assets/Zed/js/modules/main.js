@@ -43,6 +43,50 @@ function initProtocolTypeToggle(sections) {
     }
 }
 
+var CHANNEL_STOREFRONT_API = '1';
+var OCI_FORM_METHOD_GET = 'GET';
+var OCI_FORM_METHOD_POST = 'POST';
+
+function initChannelToggle() {
+    var radios = document.querySelectorAll('input[name="punchout_connection_form[isApi]"]');
+    var section = document.getElementById('frontend-start-url-section');
+    var urlInput = document.getElementById('punchout_connection_form_frontendStartUrl');
+    var urlLabel = document.querySelector('label[for="punchout_connection_form_frontendStartUrl"]');
+    var formMethodSel = document.getElementById('punchout_connection_form_ociConfiguration_formMethod');
+    if (!radios.length || !section || !urlInput) return;
+
+    function isStorefrontApi() {
+        var checked = document.querySelector('input[name="punchout_connection_form[isApi]"]:checked');
+        return checked !== null && checked.value === CHANNEL_STOREFRONT_API;
+    }
+
+    function updateFormMethodChoices(isApi) {
+        if (!formMethodSel) return;
+
+        for (var i = 0; i < formMethodSel.options.length; i++) {
+            var opt = formMethodSel.options[i];
+            if (opt.value !== OCI_FORM_METHOD_GET) continue;
+            opt.hidden = isApi;
+            opt.disabled = isApi;
+        }
+
+        if (isApi && formMethodSel.value !== OCI_FORM_METHOD_POST) formMethodSel.value = OCI_FORM_METHOD_POST;
+    }
+
+    function updateVisibility() {
+        var isApi = isStorefrontApi();
+        section.style.display = isApi ? '' : 'none';
+        urlInput.required = isApi;
+        if (urlLabel) urlLabel.classList.toggle('required', isApi);
+        updateFormMethodChoices(isApi);
+    }
+
+    radios.forEach(function (radio) {
+        radio.addEventListener('change', updateVisibility);
+    });
+    updateVisibility();
+}
+
 function initMappingRows(containerId, addBtnId, rowClass, removeBtnClass, onRowAdded) {
     var container = document.getElementById(containerId);
     var addBtn = document.getElementById(addBtnId);
@@ -69,4 +113,4 @@ function initMappingRows(containerId, addBtnId, rowClass, removeBtnClass, onRowA
     });
 }
 
-module.exports = {initProtocolTypeToggle: initProtocolTypeToggle, initMappingRows: initMappingRows};
+module.exports = {initProtocolTypeToggle: initProtocolTypeToggle, initChannelToggle: initChannelToggle, initMappingRows: initMappingRows};
