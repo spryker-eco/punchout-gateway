@@ -99,8 +99,6 @@ interface PunchoutGatewayConfig
 
     public const string OCI_DEFAULT_FORM_METHOD = 'POST';
 
-    public const int HTTP_ERROR_CODE_UNAUTHORIZED = Response::HTTP_UNAUTHORIZED;
-
     /**
      * @uses \Spryker\Shared\Shipment\ShipmentConfig::SHIPMENT_EXPENSE_TYPE
      */

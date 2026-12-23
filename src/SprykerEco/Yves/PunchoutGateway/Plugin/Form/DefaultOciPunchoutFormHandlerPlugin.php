@@ -28,7 +28,7 @@ class DefaultOciPunchoutFormHandlerPlugin extends AbstractPlugin implements Punc
     public function handle(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
         return $this->getFactory()
-            ->createOciFormFieldBuilder()
-            ->build($quoteTransfer);
+            ->getPunchoutGatewayService()
+            ->mapOciFormData($quoteTransfer);
     }
 }

@@ -13,7 +13,6 @@ use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Spryker\ApiPlatform\State\Processor\AbstractStorefrontProcessor;
 use SprykerEco\Client\PunchoutGateway\PunchoutGatewayClientInterface;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
-use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -45,7 +44,7 @@ class PunchoutCxmlSetupsStorefrontProcessor extends AbstractStorefrontProcessor
 
         return new Response(
             $this->punchoutGatewayService->buildCxmlSetupResponseXml($punchoutSetupResponseTransfer),
-            $punchoutSetupResponseTransfer->getIsSuccess() ? Response::HTTP_OK : PunchoutGatewayConfig::HTTP_ERROR_CODE_UNAUTHORIZED,
+            $punchoutSetupResponseTransfer->getIsSuccess() ? Response::HTTP_OK : Response::HTTP_UNAUTHORIZED,
             [static::HEADER_CONTENT_TYPE => static::CONTENT_TYPE_XML],
         );
     }

@@ -23,18 +23,12 @@ use SprykerEco\Yves\PunchoutGateway\Expander\OciSecurityHeaderExpander;
 use SprykerEco\Yves\PunchoutGateway\Expander\OciSecurityHeaderExpanderInterface;
 use SprykerEco\Yves\PunchoutGateway\Expander\PunchoutSecurityHeaderExpander;
 use SprykerEco\Yves\PunchoutGateway\Expander\PunchoutSecurityHeaderExpanderInterface;
-use SprykerEco\Yves\PunchoutGateway\FormBuilder\CxmlFormFieldBuilder;
-use SprykerEco\Yves\PunchoutGateway\FormBuilder\CxmlFormFieldBuilderInterface;
-use SprykerEco\Yves\PunchoutGateway\FormBuilder\OciFormFieldBuilder;
-use SprykerEco\Yves\PunchoutGateway\FormBuilder\OciFormFieldBuilderInterface;
 use SprykerEco\Yves\PunchoutGateway\FormBuilder\PunchoutFormDataBuilder;
 use SprykerEco\Yves\PunchoutGateway\FormBuilder\PunchoutFormDataBuilderInterface;
 use SprykerEco\Yves\PunchoutGateway\Model\LoginModel;
 use SprykerEco\Yves\PunchoutGateway\Model\LoginModelInterface;
 use SprykerEco\Yves\PunchoutGateway\Model\PunchoutSecurityHeaderSessionWriter;
 use SprykerEco\Yves\PunchoutGateway\Model\PunchoutSecurityHeaderSessionWriterInterface;
-use SprykerEco\Yves\PunchoutGateway\ResponseBuilder\CxmlResponseBuilder;
-use SprykerEco\Yves\PunchoutGateway\ResponseBuilder\CxmlResponseBuilderInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
@@ -60,13 +54,6 @@ class PunchoutGatewayFactory extends AbstractFactory
     public function getSecurityTokenStorage(): TokenStorageInterface
     {
         return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::SERVICE_SECURITY_TOKEN_STORAGE);
-    }
-
-    public function createCxmlResponseBuilder(): CxmlResponseBuilderInterface
-    {
-        return new CxmlResponseBuilder(
-            $this->getPunchoutGatewayService(),
-        );
     }
 
     public function getPunchoutGatewayService(): PunchoutGatewayServiceInterface
@@ -136,16 +123,6 @@ class PunchoutGatewayFactory extends AbstractFactory
             $this->createPunchoutLogger(),
             $this->getPunchoutFormHandlerPlugins(),
         );
-    }
-
-    public function createCxmlFormFieldBuilder(): CxmlFormFieldBuilderInterface
-    {
-        return new CxmlFormFieldBuilder($this->getPunchoutGatewayService());
-    }
-
-    public function createOciFormFieldBuilder(): OciFormFieldBuilderInterface
-    {
-        return new OciFormFieldBuilder($this->getPunchoutGatewayService());
     }
 
     /**

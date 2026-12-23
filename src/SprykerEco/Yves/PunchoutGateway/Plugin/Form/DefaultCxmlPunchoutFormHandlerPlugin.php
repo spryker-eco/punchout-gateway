@@ -28,7 +28,7 @@ class DefaultCxmlPunchoutFormHandlerPlugin extends AbstractPlugin implements Pun
     public function handle(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
         return $this->getFactory()
-            ->createCxmlFormFieldBuilder()
-            ->build($quoteTransfer);
+            ->getPunchoutGatewayService()
+            ->mapCxmlFormData($quoteTransfer);
     }
 }

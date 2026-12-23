@@ -13,7 +13,6 @@ use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSetupResponseTransfer;
 use Spryker\Yves\Kernel\Controller\AbstractController;
-use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,7 +63,7 @@ class CxmlController extends AbstractController
         if (!$sessionStartResponseTransfer->getIsSuccess() || !$sessionStartResponseTransfer->getCustomer()) {
             $punchoutLogger->logSessionStartFailed($sessionStartResponseTransfer);
 
-            return new Response('', PunchoutGatewayConfig::HTTP_ERROR_CODE_UNAUTHORIZED);
+            return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
         $punchoutLogger->logSessionStarted($sessionStartResponseTransfer);
@@ -88,19 +87,15 @@ class CxmlController extends AbstractController
 
     protected function buildResponse(PunchoutSetupResponseTransfer $responseTransfer): Response
     {
-        $cxmlResponseBuilder = $this->getFactory()->createCxmlResponseBuilder();
-
-        if ($responseTransfer->getIsSuccess()) {
-            return new Response(
-                $cxmlResponseBuilder->buildSuccessResponseXml($responseTransfer),
-                Response::HTTP_OK,
-                ['Content-Type' => static::CONTENT_TYPE_XML],
-            );
-        }
+        $cxmlSetupResponseXml = $this->getFactory()
+            ->getPunchoutGatewayService()
+            ->buildCxmlSetupResponseXml($responseTransfer);
 
         return new Response(
-            $cxmlResponseBuilder->buildErrorResponseXml($responseTransfer),
-            PunchoutGatewayConfig::HTTP_ERROR_CODE_UNAUTHORIZED,
+            $cxmlSetupResponseXml,
+            $responseTransfer->getIsSuccess()
+                ? Response::HTTP_OK
+                : Response::HTTP_UNAUTHORIZED,
             ['Content-Type' => static::CONTENT_TYPE_XML],
         );
     }

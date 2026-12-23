@@ -25,7 +25,6 @@ use SprykerEco\Service\PunchoutGateway\PunchoutGatewayService;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceFactory;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\NullPunchoutLogger;
-use SprykerEco\Yves\PunchoutGateway\FormBuilder\OciFormFieldBuilder;
 use SprykerEco\Yves\PunchoutGateway\Plugin\Form\DefaultOciPunchoutFormHandlerPlugin;
 use SprykerEco\Yves\PunchoutGateway\PunchoutGatewayFactory;
 use SprykerEcoTest\Yves\PunchoutGateway\PunchoutGatewayYvesTester;
@@ -47,7 +46,7 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     public function testHandleReturnsFormDataTransferWhenItemsPresent(): void
     {
         // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
+        $plugin = $this->buildOciPluginWithService();
         $quoteTransfer = (new QuoteTransfer())
             ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
             ->setPunchoutSession(
@@ -83,7 +82,7 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     public function testHandleReturnsFormDataTransferWhenNoItemsPresent(): void
     {
         // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
+        $plugin = $this->buildOciPluginWithService();
         $quoteTransfer = (new QuoteTransfer())
             ->setCurrency((new CurrencyTransfer())->setCode('EUR')->setFractionDigits(2))
             ->setPunchoutSession(
@@ -126,7 +125,7 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     public function testHandleReturnsNullWhenPunchoutSessionMissing(): void
     {
         // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
+        $plugin = $this->buildOciPluginWithService();
         $quoteTransfer = new QuoteTransfer();
 
         // Act
@@ -139,7 +138,7 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     public function testHandleReturnsNullWhenOciLoginRequestMissing(): void
     {
         // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
+        $plugin = $this->buildOciPluginWithService();
         $quoteTransfer = (new QuoteTransfer())
             ->setPunchoutSession(
                 (new PunchoutSessionTransfer())
@@ -189,12 +188,12 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
         $this->assertFalse($plugin->isApplicable($quoteTransfer));
     }
 
-    protected function buildPluginWithRealBuilder(): DefaultOciPunchoutFormHandlerPlugin
+    protected function buildOciPluginWithService(): DefaultOciPunchoutFormHandlerPlugin
     {
-        $punchoutGatewayService = $this->createRealPunchoutGatewayService();
+        $punchoutGatewayService = $this->createPunchoutGatewayService();
 
         $factoryMock = $this->createMock(PunchoutGatewayFactory::class);
-        $factoryMock->method('createOciFormFieldBuilder')->willReturn(new OciFormFieldBuilder($punchoutGatewayService));
+        $factoryMock->method('getPunchoutGatewayService')->willReturn($punchoutGatewayService);
 
         $plugin = $this->getMockBuilder(DefaultOciPunchoutFormHandlerPlugin::class)
             ->onlyMethods(['getFactory'])
@@ -204,7 +203,7 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
         return $plugin;
     }
 
-    protected function createRealPunchoutGatewayService(): PunchoutGatewayServiceInterface
+    protected function createPunchoutGatewayService(): PunchoutGatewayServiceInterface
     {
         $config = new PunchoutGatewayConfig();
         $fieldValueResolver = new FieldValueResolver(new NullPunchoutLogger(), []);

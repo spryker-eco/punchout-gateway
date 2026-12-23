@@ -12,7 +12,6 @@ namespace SprykerEco\Glue\PunchoutGateway\Api\Storefront\Processor;
 use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Spryker\ApiPlatform\State\Processor\AbstractStorefrontProcessor;
 use SprykerEco\Client\PunchoutGateway\PunchoutGatewayClientInterface;
-use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,7 +39,7 @@ class PunchoutOciLoginsStorefrontProcessor extends AbstractStorefrontProcessor
         $redirectUrl = $punchoutSessionStartResponseTransfer->getRedirectUrl();
 
         if (!$punchoutSessionStartResponseTransfer->getIsSuccess() || !$redirectUrl) {
-            return new Response('', PunchoutGatewayConfig::HTTP_ERROR_CODE_UNAUTHORIZED);
+            return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
         return new RedirectResponse($redirectUrl);
