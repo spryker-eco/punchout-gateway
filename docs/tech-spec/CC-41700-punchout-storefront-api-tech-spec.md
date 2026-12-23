@@ -440,7 +440,7 @@ New and changed components in `spryker-eco/punchout-gateway`:
 | Zed DependencyProvider | `OauthCustomerConnectorFacade` | Changed |
 | Glue | `PunchoutGatewayFactory` (mapper of the cart attributes plugin), `PunchoutGatewayConfig` (error codes `4801`–`4803`). No dependency provider: API Platform injects the Client, Service, `OauthClient` and `CartsRestApiClient` into the processors and the provider through the constructor | New |
 | Glue | `Api\Storefront\Processor\PunchoutCxmlSetupsStorefrontProcessor`, `Api\Storefront\Processor\PunchoutOciLoginsStorefrontProcessor` (protocol endpoints, return a `Response`) | New |
-| Glue | `Api\Storefront\Processor\PunchoutSessionsStorefrontProcessor`, `Api\Storefront\Provider\PunchoutCartTransfersStorefrontProvider`, `Api\Storefront\Exception\PunchoutGatewayExceptionFactory` | New |
+| Glue | `Api\Storefront\Processor\PunchoutSessionsStorefrontProcessor`, `Api\Storefront\Provider\PunchoutCartTransfersStorefrontProvider` | New |
 | Glue | `Plugin\CartsRestApi\PunchoutRestCartAttributesMapperPlugin` | New |
 | resources | `resources/api/storefront/punchout-cxml-setups.resource.yml`, `punchout-oci-logins.resource.yml`, `punchout-sessions.resource.yml`, `punchout-cart-transfers.resource.yml`, `carts.resource.yml` (extension); configuration YAML texts and token length maximum | New / changed |
 | assets, data, packaging, docs | `assets/Zed/js/modules/main.js`, `create.js`, `edit.js`, translation CSVs, `readme.md`, `composer.json`, `dependency.json`, `codeception.yml`, `.github/workflows/ci.yml` | Changed |
