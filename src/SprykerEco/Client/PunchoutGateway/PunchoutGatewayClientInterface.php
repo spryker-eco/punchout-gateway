@@ -65,8 +65,8 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `id_punchout_session`.
-     * - Copies `id_punchout_session` and `punchout_expires_at` from the claims to `idPunchoutSession` and `punchoutExpiresAt`.
+     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `punchout_expires_at`.
+     * - Copies `punchout_expires_at` from the claims to `punchoutExpiresAt`.
      * - Sets `glueAuthenticationRequestContext.requestApplication` to `GLUE_STOREFRONT_API_APPLICATION`.
      *
      * @api

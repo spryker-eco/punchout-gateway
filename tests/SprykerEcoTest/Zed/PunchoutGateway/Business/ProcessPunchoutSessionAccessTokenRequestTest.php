@@ -65,7 +65,6 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         $this->assertNull($oauthResponseTransfer->getRefreshToken());
         $this->assertEqualsWithDelta(PunchoutGatewayBusinessTester::CUSTOMER_TOKEN_TTL_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
         $userIdentifier = $this->tester->decodeUserIdentifier($oauthResponseTransfer);
-        $this->assertSame($punchoutSessionTransfer->getIdPunchoutSession(), $userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION]);
         $this->assertNotEmpty($userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]);
         $this->assertSame($punchoutSessionTransfer->getIdCustomer(), $userIdentifier['id_customer']);
     }

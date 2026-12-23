@@ -31,13 +31,12 @@ class PunchoutIdCompanyUserGrantType extends IdCompanyUserGrantType
         DateInterval $accessTokenTTL,
     ): ResponseTypeInterface {
         $client = $this->validateClient($request);
-        $idPunchoutSession = (int)$this->getRequiredRequestParameter(SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION, $request);
         $punchoutExpiresAt = $this->getRequiredRequestParameter(SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT, $request);
         $this->assertPunchoutSessionNotEnded($punchoutExpiresAt);
         $scopes = $this->validateScopes($this->getRequestParameter(static::REQUEST_PARAMETER_SCOPE, $request, $this->defaultScope));
         $user = $this->validateUser($request, $client);
 
-        $userIdentifier = $this->addPunchoutMarker($user->getIdentifier(), $idPunchoutSession, $punchoutExpiresAt);
+        $userIdentifier = $this->addPunchoutMarker($user->getIdentifier(), $punchoutExpiresAt);
         $finalizedScopes = $this->scopeRepository->finalizeScopes($scopes, $this->getIdentifier(), $client, $userIdentifier);
         $accessToken = $this->issueAccessToken($this->getCustomerTokenTtl(), $client, $userIdentifier, $finalizedScopes);
 
@@ -80,10 +79,9 @@ class PunchoutIdCompanyUserGrantType extends IdCompanyUserGrantType
         return new DateInterval((new PunchoutGatewayConfig())->getStorefrontApiCustomerTokenTtl());
     }
 
-    protected function addPunchoutMarker(string $userIdentifier, int $idPunchoutSession, string $punchoutExpiresAt): string
+    protected function addPunchoutMarker(string $userIdentifier, string $punchoutExpiresAt): string
     {
         $userIdentifierData = (array)json_decode($userIdentifier, true, 512, JSON_THROW_ON_ERROR);
-        $userIdentifierData[SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION] = $idPunchoutSession;
         $userIdentifierData[SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT] = $punchoutExpiresAt;
 
         return json_encode($userIdentifierData, JSON_THROW_ON_ERROR);

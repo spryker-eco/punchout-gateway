@@ -346,7 +346,6 @@
     <transfer name="OauthRequest">
         <property name="grantType" type="string"/>
         <property name="punchoutSessionToken" type="string" strict="true"/>
-        <property name="idPunchoutSession" type="int" strict="true"/>
         <property name="punchoutExpiresAt" type="string" strict="true"/>
         <property name="glueAuthenticationRequestContext" type="GlueAuthenticationRequestContext"/>
         <property name="identityClaims" type="array" singular="identityClaims" strict="true" description="The claims of the access token that authenticates the request, for example the decoded user identifier."/>
