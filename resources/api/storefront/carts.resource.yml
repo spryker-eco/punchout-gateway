@@ -1,0 +1,25 @@
+resource:
+    name: Carts
+    shortName: carts
+
+    properties:
+        isPunchout:
+            type: boolean
+            writable: false
+            readable: true
+            required: false
+            responseOptional: true
+            description: 'True when the cart belongs to a PunchOut session.'
+            openapiContext:
+                example: true
+
+        punchoutProtocol:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            responseOptional: true
+            description: 'PunchOut protocol of the cart: cxml or oci. Answered only for a PunchOut cart.'
+            openapiContext:
+                example: 'cxml'
+                enum: ['cxml', 'oci']

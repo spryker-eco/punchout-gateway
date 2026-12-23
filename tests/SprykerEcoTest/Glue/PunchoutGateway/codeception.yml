@@ -1,0 +1,23 @@
+namespace: SprykerEcoTest\Glue\PunchoutGateway
+paths:
+    tests: .
+    data: ../../../_data
+    support: _support
+    output: ../../../_output
+suites:
+    Api:
+        path: Api
+        actor: PunchoutGatewayGlueTester
+        modules:
+            enabled:
+                - Asserts
+                - \SprykerTest\Shared\Testify\Helper\Environment
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper
+    Plugin:
+        path: Plugin
+        actor: PunchoutGatewayGlueTester
+        modules:
+            enabled:
+                - Asserts
+                - \SprykerTest\Shared\Testify\Helper\Environment
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper

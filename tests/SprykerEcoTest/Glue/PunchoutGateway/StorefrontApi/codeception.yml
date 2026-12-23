@@ -1,0 +1,22 @@
+namespace: SprykerEcoTest\Glue\PunchoutGateway\StorefrontApi
+paths:
+    tests: .
+    data: ../../../../_data
+    support: _support
+    output: ../../../../_output
+suites:
+    StorefrontApiLogic:
+        path: Logic
+        actor: PunchoutGatewayApiPlatformTester
+        modules:
+            enabled:
+                - \SprykerTest\ApiPlatform\Helper\StorefrontApiLogicHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true

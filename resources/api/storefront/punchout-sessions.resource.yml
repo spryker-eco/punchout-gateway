@@ -1,0 +1,99 @@
+resource:
+    name: PunchoutSessions
+    shortName: punchout-sessions
+    description: 'Exchanges the one-time PunchOut session token for a customer access token of the PunchOut buyer.'
+    processor: SprykerEco\Glue\PunchoutGateway\Api\Storefront\Processor\PunchoutSessionsStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          description: 'Exchanges the session token from the frontend start URL for an access token. The session token is used after the first request, whatever the result. The response has no refresh token: when the access token expires, the PunchOut session ends.'
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              responses:
+                  201:
+                      description: 'Access token issued. The response also contains the PunchOut cart, the store and the PunchOut protocol.'
+                  401:
+                      description: 'The session token is unknown, expired, already used, or belongs to a connection that is not a Storefront API connection (code 4801).'
+                      codes:
+                          - code: '4801'
+                            description: 'The PunchOut session token is not valid.'
+                  422:
+                      description: 'The session token is missing.'
+
+    properties:
+        punchoutSessionId:
+            type: string
+            identifier: true
+            syntheticIdentifier: true
+            writable: false
+            readable: false
+            required: false
+            description: 'PunchOut session identifier. The response carries no value.'
+            openapiContext:
+                example: '0'
+
+        sessionToken:
+            type: string
+            writable: true
+            readable: false
+            required: true
+            description: 'One-time session token from the session query parameter of the frontend start URL.'
+            openapiContext:
+                example: '3f9c2a7b1e5d4c8a9b0f6e2d1c7a5b3e'
+
+        accessToken:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            description: 'Customer access token of the PunchOut buyer.'
+            openapiContext:
+                example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9'
+
+        tokenType:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            description: 'Token type, always Bearer.'
+            openapiContext:
+                example: 'Bearer'
+
+        expiresIn:
+            type: integer
+            writable: false
+            readable: true
+            required: false
+            description: 'Validity of the access token in seconds. The PunchOut session ends when the access token expires.'
+            openapiContext:
+                example: 3600
+
+        cartId:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            description: 'UUID of the PunchOut cart of the session.'
+            openapiContext:
+                example: '8ef901fe-fe47-5569-9668-2db890dbee6d'
+
+        storeName:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            description: 'Store of the PunchOut connection.'
+            openapiContext:
+                example: 'DE'
+
+        protocol:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            description: 'PunchOut protocol of the connection.'
+            openapiContext:
+                example: 'cxml'
+                enum: ['cxml', 'oci']
