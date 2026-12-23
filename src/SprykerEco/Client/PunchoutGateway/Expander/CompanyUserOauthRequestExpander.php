@@ -23,13 +23,12 @@ class CompanyUserOauthRequestExpander implements CompanyUserOauthRequestExpander
 
         $identityClaims = $oauthRequestTransfer->getIdentityClaims();
 
-        if (!isset($identityClaims[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION])) {
+        if (!isset($identityClaims[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT])) {
             return $oauthRequestTransfer;
         }
 
         return $oauthRequestTransfer
-            ->setIdPunchoutSession((int)$identityClaims[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION])
-            ->setPunchoutExpiresAt($identityClaims[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT] ?? null)
+            ->setPunchoutExpiresAt((string)$identityClaims[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT])
             ->setGlueAuthenticationRequestContext(
                 (new GlueAuthenticationRequestContextTransfer())
                     ->setRequestApplication(PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION),

@@ -52,16 +52,12 @@ class PunchoutSessionOauthUserProvider implements PunchoutSessionOauthUserProvid
             return $oauthUserTransfer;
         }
 
-        return $this->addPunchoutMarker(
-            $oauthUserTransfer,
-            $punchoutSessionStartResponseTransfer->getPunchoutSessionOrFail()->getIdPunchoutSessionOrFail(),
-        );
+        return $this->addPunchoutMarker($oauthUserTransfer);
     }
 
-    protected function addPunchoutMarker(OauthUserTransfer $oauthUserTransfer, int $idPunchoutSession): OauthUserTransfer
+    protected function addPunchoutMarker(OauthUserTransfer $oauthUserTransfer): OauthUserTransfer
     {
         $userIdentifier = (array)$this->utilEncodingService->decodeJson((string)$oauthUserTransfer->getUserIdentifier(), true);
-        $userIdentifier[SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION] = $idPunchoutSession;
         $userIdentifier[SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT] = (new DateTimeImmutable())
             ->add(new DateInterval($this->config->getStorefrontApiCustomerTokenTtl()))
             ->format(DATE_ATOM);

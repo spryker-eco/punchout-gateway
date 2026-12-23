@@ -20,8 +20,8 @@ class PunchoutCompanyUserOauthRequestExpanderPlugin extends AbstractPlugin imple
 {
     /**
      * {@inheritDoc}
-     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `id_punchout_session`.
-     * - Expands the `idCompanyUser` request of a PunchOut token with the PunchOut session and the Storefront API request context.
+     * - Expands only when `OauthRequestTransfer.grantType` is `idCompanyUser` and `OauthRequestTransfer.identityClaims` contains `punchout_expires_at`.
+     * - Expands the `idCompanyUser` request of a PunchOut token with the end of the PunchOut session and the Storefront API request context.
      *
      * @api
      */

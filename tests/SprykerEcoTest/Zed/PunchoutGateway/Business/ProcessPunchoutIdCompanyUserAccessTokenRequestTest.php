@@ -35,8 +35,6 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
 {
     use LocatorHelperTrait;
 
-    protected const int ID_PUNCHOUT_SESSION = 4711;
-
     protected const string PUNCHOUT_EXPIRES_AT_REMAINING = '+1800 seconds';
 
     protected const string PUNCHOUT_EXPIRES_AT_REACHED = '-1 minute';
@@ -67,14 +65,13 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, static::ID_PUNCHOUT_SESSION, $punchoutExpiresAt);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
 
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
         $this->assertNull($oauthResponseTransfer->getRefreshToken());
         $this->assertEqualsWithDelta(PunchoutGatewayBusinessTester::CUSTOMER_TOKEN_TTL_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
         $userIdentifier = $this->tester->decodeUserIdentifier($oauthResponseTransfer);
-        $this->assertSame(static::ID_PUNCHOUT_SESSION, $userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION]);
         $this->assertSame($punchoutExpiresAt, $userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]);
         $this->assertSame($companyUserTransfer->getUuid(), $userIdentifier[static::USER_IDENTIFIER_KEY_UUID_COMPANY_USER]);
     }
@@ -85,12 +82,12 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, null, null);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, null);
 
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
         $this->assertNotNull($oauthResponseTransfer->getRefreshToken());
-        $this->assertArrayNotHasKey(PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION, $this->tester->decodeUserIdentifier($oauthResponseTransfer));
+        $this->assertArrayNotHasKey(PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT, $this->tester->decodeUserIdentifier($oauthResponseTransfer));
     }
 
     public function testGivenCompanyUserOfAnotherCustomerWhenRequestingCompanyUserAccessTokenWithPunchoutMarkerThenRequestIsInvalid(): void
@@ -101,7 +98,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $otherCompanyUserTransfer, static::ID_PUNCHOUT_SESSION, $punchoutExpiresAt);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $otherCompanyUserTransfer, $punchoutExpiresAt);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -114,7 +111,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, static::ID_PUNCHOUT_SESSION, $punchoutExpiresAt);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -127,20 +124,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REACHED);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, static::ID_PUNCHOUT_SESSION, $punchoutExpiresAt);
-
-        // Assert
-        $this->assertFalse($oauthResponseTransfer->getIsValid());
-        $this->assertSame(static::ERROR_TYPE_INVALID_REQUEST, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
-    }
-
-    public function testGivenPunchoutMarkerWithoutPunchoutEndWhenRequestingCompanyUserAccessTokenThenRequestIsInvalid(): void
-    {
-        // Arrange
-        $companyUserTransfer = $this->tester->haveCompanyUserOfCustomer($this->tester->haveCustomer());
-
-        // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, static::ID_PUNCHOUT_SESSION, null);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -157,7 +141,7 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
         $punchoutExpiresAt = $this->formatPunchoutExpiresAt(static::PUNCHOUT_EXPIRES_AT_REMAINING);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, static::ID_PUNCHOUT_SESSION, $punchoutExpiresAt);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($companyUserTransfer, $companyUserTransfer, $punchoutExpiresAt);
 
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
@@ -167,7 +151,6 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
     protected function processAccessTokenRequest(
         CompanyUserTransfer $requestingCompanyUserTransfer,
         CompanyUserTransfer $requestedCompanyUserTransfer,
-        ?int $idPunchoutSession,
         ?string $punchoutExpiresAt,
     ): OauthResponseTransfer {
         $oauthRequestTransfer = (new OauthRequestTransfer())
@@ -176,7 +159,6 @@ class ProcessPunchoutIdCompanyUserAccessTokenRequestTest extends Unit
             ->setClientSecret(PunchoutGatewayBusinessTester::OAUTH_CLIENT_SECRET)
             ->setCustomerReference($requestingCompanyUserTransfer->getCustomerOrFail()->getCustomerReference())
             ->setIdCompanyUser($requestedCompanyUserTransfer->getUuid())
-            ->setIdPunchoutSession($idPunchoutSession)
             ->setPunchoutExpiresAt($punchoutExpiresAt)
             ->setGlueAuthenticationRequestContext(
                 (new GlueAuthenticationRequestContextTransfer())->setRequestApplication(PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION),

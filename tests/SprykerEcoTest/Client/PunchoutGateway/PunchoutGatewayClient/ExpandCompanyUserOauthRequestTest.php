@@ -23,8 +23,6 @@ use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
  */
 class ExpandCompanyUserOauthRequestTest extends Unit
 {
-    protected const int ID_PUNCHOUT_SESSION = 4711;
-
     protected const string PUNCHOUT_EXPIRES_AT = '2030-01-01T10:00:00+00:00';
 
     protected const string GRANT_TYPE_PASSWORD = 'password';
@@ -42,7 +40,6 @@ class ExpandCompanyUserOauthRequestTest extends Unit
         $result = (new PunchoutGatewayClient())->expandCompanyUserOauthRequest($oauthRequestTransfer);
 
         // Assert
-        $this->assertSame(static::ID_PUNCHOUT_SESSION, $result->getIdPunchoutSession());
         $this->assertSame(static::PUNCHOUT_EXPIRES_AT, $result->getPunchoutExpiresAt());
         $this->assertSame(PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION, $result->getGlueAuthenticationRequestContextOrFail()->getRequestApplication());
     }
@@ -90,7 +87,6 @@ class ExpandCompanyUserOauthRequestTest extends Unit
     {
         return [
             static::CLAIM_KEY_ID_CUSTOMER => static::ID_CUSTOMER,
-            PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION => static::ID_PUNCHOUT_SESSION,
             PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT => static::PUNCHOUT_EXPIRES_AT,
         ];
     }

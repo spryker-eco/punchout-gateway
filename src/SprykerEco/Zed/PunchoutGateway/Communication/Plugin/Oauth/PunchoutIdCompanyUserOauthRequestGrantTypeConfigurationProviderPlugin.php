@@ -29,7 +29,7 @@ class PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin exte
 {
     /**
      * {@inheritDoc}
-     * - Returns true only for the grant type `idCompanyUser` with `OauthRequestTransfer.idPunchoutSession` and a request of the Storefront API application.
+     * - Returns true only for the grant type `idCompanyUser` with `OauthRequestTransfer.punchoutExpiresAt` and a request of the Storefront API application.
      * - Must be registered before the core `idCompanyUser` grant type configuration provider plugin.
      *
      * @api
@@ -39,7 +39,7 @@ class PunchoutIdCompanyUserOauthRequestGrantTypeConfigurationProviderPlugin exte
         GlueAuthenticationRequestContextTransfer $glueAuthenticationRequestContextTransfer,
     ): bool {
         return $oauthRequestTransfer->getGrantType() === PunchoutGatewayConfig::GRANT_TYPE_ID_COMPANY_USER
-            && $oauthRequestTransfer->getIdPunchoutSession() !== null
+            && $oauthRequestTransfer->getPunchoutExpiresAt() !== null
             && $glueAuthenticationRequestContextTransfer->getRequestApplication() === PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION;
     }
 
