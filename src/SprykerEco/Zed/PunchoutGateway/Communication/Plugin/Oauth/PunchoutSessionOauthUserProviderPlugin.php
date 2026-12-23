@@ -39,7 +39,7 @@ class PunchoutSessionOauthUserProviderPlugin extends AbstractPlugin implements O
      * {@inheritDoc}
      * - Consumes `OauthUserTransfer.punchoutSessionToken`. Returns isSuccess=false when the token is not consumed.
      * - Builds the customer user identifier with `OauthCustomerConnectorFacade::getCustomerImpersonationOauthUser()`.
-     * - Adds the PunchOut session ID and the end of the PunchOut session to the user identifier.
+     * - Adds the end of the PunchOut session to the user identifier.
      *
      * @api
      */

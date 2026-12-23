@@ -7,21 +7,22 @@
 
 declare(strict_types = 1);
 
-namespace SprykerEcoTest\Client\PunchoutGateway\PunchoutGatewayClient;
+namespace SprykerEcoTest\Client\PunchoutGateway\Plugin\Oauth;
 
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\OauthRequestTransfer;
-use SprykerEco\Client\PunchoutGateway\PunchoutGatewayClient;
+use SprykerEco\Client\PunchoutGateway\Plugin\Oauth\PunchoutCompanyUserOauthRequestExpanderPlugin;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 
 /**
  * @group SprykerEcoTest
  * @group Client
  * @group PunchoutGateway
- * @group PunchoutGatewayClient
- * @group ExpandCompanyUserOauthRequestTest
+ * @group Plugin
+ * @group Oauth
+ * @group PunchoutCompanyUserOauthRequestExpanderPluginTest
  */
-class ExpandCompanyUserOauthRequestTest extends Unit
+class PunchoutCompanyUserOauthRequestExpanderPluginTest extends Unit
 {
     protected const string PUNCHOUT_EXPIRES_AT = '2030-01-01T10:00:00+00:00';
 
@@ -37,7 +38,7 @@ class ExpandCompanyUserOauthRequestTest extends Unit
         $oauthRequestTransfer = $this->createOauthRequestTransfer(PunchoutGatewayConfig::GRANT_TYPE_ID_COMPANY_USER, $this->createPunchoutClaims());
 
         // Act
-        $result = (new PunchoutGatewayClient())->expandCompanyUserOauthRequest($oauthRequestTransfer);
+        $result = (new PunchoutCompanyUserOauthRequestExpanderPlugin())->expand($oauthRequestTransfer);
 
         // Assert
         $this->assertSame(static::PUNCHOUT_EXPIRES_AT, $result->getPunchoutExpiresAt());
@@ -51,7 +52,7 @@ class ExpandCompanyUserOauthRequestTest extends Unit
         $expectedOauthRequestData = $oauthRequestTransfer->toArray();
 
         // Act
-        $result = (new PunchoutGatewayClient())->expandCompanyUserOauthRequest($oauthRequestTransfer);
+        $result = (new PunchoutCompanyUserOauthRequestExpanderPlugin())->expand($oauthRequestTransfer);
 
         // Assert
         $this->assertSame($expectedOauthRequestData, $result->toArray());
@@ -64,7 +65,7 @@ class ExpandCompanyUserOauthRequestTest extends Unit
         $expectedOauthRequestData = $oauthRequestTransfer->toArray();
 
         // Act
-        $result = (new PunchoutGatewayClient())->expandCompanyUserOauthRequest($oauthRequestTransfer);
+        $result = (new PunchoutCompanyUserOauthRequestExpanderPlugin())->expand($oauthRequestTransfer);
 
         // Assert
         $this->assertSame($expectedOauthRequestData, $result->toArray());

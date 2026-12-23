@@ -173,19 +173,6 @@ class PunchoutGatewayFacade extends AbstractFacade implements PunchoutGatewayFac
      *
      * @api
      */
-    public function consumePunchoutSessionToken(
-        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
-    ): PunchoutSessionStartResponseTransfer {
-        return $this->getFactory()
-            ->createPunchoutSessionTokenConsumer()
-            ->consumeSessionToken($punchoutSessionStartRequestTransfer);
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @api
-     */
     public function getPunchoutSessionByToken(
         PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer {

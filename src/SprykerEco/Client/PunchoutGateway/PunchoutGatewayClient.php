@@ -73,16 +73,4 @@ class PunchoutGatewayClient extends AbstractClient implements PunchoutGatewayCli
             ->createPunchoutGatewayStub()
             ->getPunchoutSessionByToken($punchoutSessionStartRequestTransfer);
     }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @api
-     */
-    public function expandCompanyUserOauthRequest(OauthRequestTransfer $oauthRequestTransfer): OauthRequestTransfer
-    {
-        return $this->getFactory()
-            ->createCompanyUserOauthRequestExpander()
-            ->expand($oauthRequestTransfer);
-    }
 }
