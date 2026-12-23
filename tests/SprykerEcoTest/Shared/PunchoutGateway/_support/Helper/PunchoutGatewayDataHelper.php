@@ -11,6 +11,7 @@ namespace SprykerEcoTest\Shared\PunchoutGateway\Helper;
 
 use Codeception\Module;
 use DateTime;
+use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutCredentialTransfer;
 use Generated\Shared\Transfer\PunchoutSessionTransfer;
@@ -147,10 +148,13 @@ class PunchoutGatewayDataHelper extends Module
      * @param array<string, mixed> $connectionSeed
      * @param array<string, mixed> $sessionSeed
      */
-    public function haveStorefrontApiPunchoutSession(array $connectionSeed = [], array $sessionSeed = []): PunchoutSessionTransfer
-    {
+    public function haveStorefrontApiPunchoutSession(
+        array $connectionSeed = [],
+        array $sessionSeed = [],
+        ?CustomerTransfer $customerTransfer = null,
+    ): PunchoutSessionTransfer {
         $storeTransfer = $this->getLocator()->store()->facade()->getAllStores()[0];
-        $customerTransfer = $this->getCustomerDataHelper()->haveConfirmedCustomer(['storeName' => $storeTransfer->getName()]);
+        $customerTransfer ??= $this->getCustomerDataHelper()->haveConfirmedCustomer(['storeName' => $storeTransfer->getName()]);
         $connectionTransfer = $this->havePunchoutConnection(array_merge([
             'fk_store' => $storeTransfer->getIdStore(),
             'protocol_type' => PunchoutGatewayConfig::PROTOCOL_TYPE_CXML,

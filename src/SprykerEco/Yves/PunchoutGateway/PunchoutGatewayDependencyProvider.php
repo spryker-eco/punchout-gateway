@@ -11,8 +11,10 @@ namespace SprykerEco\Yves\PunchoutGateway;
 
 use Spryker\Yves\Kernel\AbstractBundleDependencyProvider;
 use Spryker\Yves\Kernel\Container;
+use SprykerEco\Yves\PunchoutGateway\Dependency\Plugin\PunchoutSecurityUserCreatorPluginInterface;
 use SprykerEco\Yves\PunchoutGateway\Plugin\Form\DefaultCxmlPunchoutFormHandlerPlugin;
 use SprykerEco\Yves\PunchoutGateway\Plugin\Form\DefaultOciPunchoutFormHandlerPlugin;
+use SprykerEco\Yves\PunchoutGateway\Plugin\Security\CustomerSecurityUserCreatorPlugin;
 use SprykerEco\Yves\PunchoutGateway\Plugin\SecurityHeader\DefaultOciSecurityHeaderExpanderPlugin;
 
 /**
@@ -39,6 +41,8 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
 
     public const string PLUGINS_PUNCHOUT_FORM_HANDLER = 'PLUGINS_PUNCHOUT_FORM_HANDLER';
 
+    public const string PLUGIN_PUNCHOUT_SECURITY_USER_CREATOR = 'PLUGIN_PUNCHOUT_SECURITY_USER_CREATOR';
+
     public function provideDependencies(Container $container): Container
     {
         $container = parent::provideDependencies($container);
@@ -50,6 +54,7 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addPunchoutGatewayService($container);
         $container = $this->addPunchoutSecurityHeaderExpanderPlugins($container);
         $container = $this->addPunchoutFormHandlerPlugins($container);
+        $container = $this->addPunchoutSecurityUserCreatorPlugin($container);
 
         return $container;
     }
@@ -149,5 +154,14 @@ class PunchoutGatewayDependencyProvider extends AbstractBundleDependencyProvider
             new DefaultCxmlPunchoutFormHandlerPlugin(),
             new DefaultOciPunchoutFormHandlerPlugin(),
         ];
+    }
+
+    protected function addPunchoutSecurityUserCreatorPlugin(Container $container): Container
+    {
+        $container->set(static::PLUGIN_PUNCHOUT_SECURITY_USER_CREATOR, function (): PunchoutSecurityUserCreatorPluginInterface {
+            return new CustomerSecurityUserCreatorPlugin();
+        });
+
+        return $container;
     }
 }
