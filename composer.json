@@ -7,17 +7,19 @@
         "friendsofcxml/cxml-php": "^2.2.4",
         "league/oauth2-server": "^8.5.5 || ^9.5.0",
         "php": ">=8.3",
-        "spryker-shop/cart-page": "^3.58.0 || ^4.0.0",
-        "spryker-shop/customer-page": "^2.74.0",
+        "psr/http-message": "^1.0.0 || ^2.0.0",
         "spryker/application": "^3.9.0",
         "spryker/application-extension": "^1.1.0",
         "spryker/customer": "^7.78.0",
         "spryker/calculation": "^4.0.0",
+        "spryker/carts-rest-api": "^5.25.0",
+        "spryker/carts-rest-api-extension": "^1.7.0",
         "spryker/kernel": "^3.76.0",
         "spryker/log": "^3.17.0",
-        "spryker/oauth": "^2.7.0",
+        "spryker/oauth": "^2.22.0",
+        "spryker/oauth-company-user": "^2.6.0",
         "spryker/oauth-customer-connector": "^1.7.0",
-        "spryker/oauth-extension": "^1.7.0",
+        "spryker/oauth-extension": "^1.13.0",
         "spryker/propel-orm": "^1.0.0",
         "spryker/quote": "^2.0.0",
         "spryker/quote-extension": "^1.0.0",
@@ -33,6 +35,14 @@
         "spryker/util-text": "^1.6.0"
     },
     "require-dev": {
+        "spryker-shop/customer-page": "^2.74.0",
+        "spryker/api-platform": "^1.53.0",
+        "spryker/business-on-behalf": "*",
+        "spryker/company": "*",
+        "spryker/company-user": "*",
+        "spryker/company-users-rest-api": "*",
+        "spryker/monolog": "*",
+        "spryker/twig": "*",
         "spryker/price-product": "*",
         "spryker/product": "*",
         "spryker/code-sniffer": "^0.17.34",
@@ -41,7 +51,15 @@
         "spryker/router": "*",
         "spryker/testify": "*"
     },
+    "conflict": {
+        "spryker/company-user-auth-rest-api": "<2.4.0"
+    },
     "suggest": {
+        "spryker-shop/cart-page": "Required to show the PunchOut widget on the cart page.",
+        "spryker-shop/customer-page": "Required to log in the PunchOut customer in Yves.",
+        "spryker/api-platform": "Required to expose the PunchOut Storefront API resources.",
+        "spryker/business-on-behalf": "Required to put the default company user of the customer into the PunchOut access token.",
+        "spryker/company-users-rest-api": "Required to put the company user into the identifier of the PunchOut access token.",
         "spryker/router": "In order to integrate the module into Yves"
     },
     "autoload": {

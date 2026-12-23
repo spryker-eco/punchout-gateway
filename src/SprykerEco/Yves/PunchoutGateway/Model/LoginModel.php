@@ -14,28 +14,28 @@ use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
 use Spryker\Client\Customer\CustomerClientInterface;
 use Spryker\Client\Quote\QuoteClientInterface;
 use Spryker\Client\Session\SessionClientInterface;
-use SprykerShop\Shared\CustomerPage\CustomerPageConfig;
-use SprykerShop\Yves\CustomerPage\Security\Customer;
+use SprykerEco\Yves\PunchoutGateway\Dependency\Plugin\PunchoutSecurityUserCreatorPluginInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 class LoginModel implements LoginModelInterface
 {
     /**
-     * @uses \SprykerShop\Yves\CustomerPage\Expander\SecurityBuilderExpander::ROLE_NAME_USER
-     */
-    protected const string ROLE_NAME_USER = 'ROLE_USER';
-
-    /**
      * @uses \SprykerShop\Yves\StoreWidget\Plugin\ShopApplication\StoreApplicationPlugin::SESSION_STORE
      */
     protected const string SESSION_KEY_CURRENT_STORE = 'current_store';
+
+    /**
+     * @uses \SprykerShop\Shared\CustomerPage\CustomerPageConfig::SECURITY_FIREWALL_NAME
+     */
+    protected const string SECURITY_FIREWALL_NAME = 'secured';
 
     public function __construct(
         protected SessionClientInterface $sessionClient,
         protected CustomerClientInterface $customerClient,
         protected QuoteClientInterface $quoteClient,
         protected TokenStorageInterface $securityTokenStorage,
+        protected PunchoutSecurityUserCreatorPluginInterface $punchoutSecurityUserCreatorPlugin,
     ) {
     }
 
@@ -60,17 +60,12 @@ class LoginModel implements LoginModelInterface
 
     protected function authenticateCustomer(CustomerTransfer $customerTransfer): void
     {
-        $securityUser = new Customer(
-            $customerTransfer,
-            $customerTransfer->getEmail(),
-            '',
-            [static::ROLE_NAME_USER],
-        );
+        $securityUser = $this->punchoutSecurityUserCreatorPlugin->createSecurityUser($customerTransfer);
 
         $token = new UsernamePasswordToken(
             $securityUser,
-            CustomerPageConfig::SECURITY_FIREWALL_NAME,
-            [static::ROLE_NAME_USER],
+            static::SECURITY_FIREWALL_NAME,
+            $securityUser->getRoles(),
         );
 
         $this->securityTokenStorage->setToken($token);

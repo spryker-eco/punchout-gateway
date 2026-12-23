@@ -145,6 +145,16 @@ interface PunchoutGatewayConfig
 
     public const string GRANT_TYPE_PUNCHOUT_SESSION = 'punchout_session';
 
+    /**
+     * @uses \Spryker\Zed\OauthCompanyUser\OauthCompanyUserConfig::GRANT_TYPE_ID_COMPANY_USER
+     */
+    public const string GRANT_TYPE_ID_COMPANY_USER = 'idCompanyUser';
+
+    /**
+     * @uses \Spryker\Glue\GlueStorefrontApiApplication\Plugin\GlueApplication\ApplicationIdentifierRequestBuilderPlugin::GLUE_STOREFRONT_API_APPLICATION
+     */
+    public const string GLUE_STOREFRONT_API_APPLICATION = 'GLUE_STOREFRONT_API_APPLICATION';
+
     public const string FRONTEND_START_URL_SESSION_PARAMETER = 'session';
 
     public const int SESSION_TOKEN_LOG_PREFIX_LENGTH = 6;
@@ -152,8 +162,6 @@ interface PunchoutGatewayConfig
     public const string LOG_CONTEXT_PROCESSOR_PLUGIN_CLASS = 'processorPluginClass';
 
     public const string LOG_CONTEXT_AFFECTED_ROWS = 'affectedRows';
-
-    public const string OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION = 'id_punchout_session';
 
     public const string OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT = 'punchout_expires_at';
 

@@ -1,0 +1,65 @@
+resource:
+    name: PunchoutCartTransfers
+    shortName: punchout-cart-transfers
+    description: 'Form data that transfers a PunchOut cart back to the eProcurement system. The frontend posts the fields to the action URL in the buyer browser.'
+    provider: SprykerEco\Glue\PunchoutGateway\Api\Storefront\Provider\PunchoutCartTransfersStorefrontProvider
+    paginationEnabled: false
+    security: "is_granted('ROLE_CUSTOMER')"
+
+    operations:
+        - type: Get
+          uriTemplate: '/punchout-cart-transfers/{cartId}'
+          description: 'Builds the transfer-back form of a PunchOut cart of the customer: the cXML PunchOutOrderMessage or the OCI fields.'
+          openapiContext:
+              responses:
+                  200:
+                      description: 'Form data of the PunchOut cart.'
+                  401:
+                      description: 'Invalid access token.'
+                  403:
+                      description: 'Missing access token.'
+                  404:
+                      description: 'The cart was not found, or the customer does not own it (code 4802).'
+                      codes:
+                          - code: '4802'
+                            description: 'The cart was not found.'
+                  422:
+                      description: 'The cart is not a PunchOut cart, or its PunchOut protocol is not supported (code 4803).'
+                      codes:
+                          - code: '4803'
+                            description: 'The cart is not a PunchOut cart, or its PunchOut protocol is not supported.'
+
+    properties:
+        cartId:
+            type: string
+            identifier: true
+            writable: false
+            readable: true
+            description: 'UUID of the PunchOut cart.'
+            openapiContext:
+                example: '8ef901fe-fe47-5569-9668-2db890dbee6d'
+
+        actionUrl:
+            type: string
+            writable: false
+            readable: true
+            description: 'URL of the eProcurement system that receives the form: the cXML BrowserFormPost URL or the OCI HOOK_URL.'
+            openapiContext:
+                example: 'https://eprocurement.example.com/punchout/return'
+
+        formTarget:
+            type: string
+            writable: false
+            readable: true
+            description: 'Target window of the form: the OCI ~TARGET field. Empty for cXML.'
+            openapiContext:
+                example: '_top'
+
+        fields:
+            type: map
+            writable: false
+            readable: true
+            description: 'Form fields to post: cxml-urlencoded with the PunchOutOrderMessage for cXML, or the mapped OCI fields.'
+            openapiContext:
+                example:
+                    cxml-urlencoded: '<cXML payloadID="2@shop.example.com" timestamp="2026-12-22T10:30:00+00:00">...</cXML>'

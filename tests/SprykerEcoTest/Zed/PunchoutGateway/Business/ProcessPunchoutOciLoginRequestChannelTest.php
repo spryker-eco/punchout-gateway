@@ -18,6 +18,7 @@ use Generated\Shared\Transfer\StoreTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\PunchoutGateway\DefaultOciProcessorPlugin;
+use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig as ZedPunchoutGatewayConfig;
 use SprykerEcoTest\Zed\PunchoutGateway\Plugin\NoSessionTokenOciProcessorPlugin;
 use SprykerEcoTest\Zed\PunchoutGateway\PunchoutGatewayBusinessTester;
 use SprykerTest\Shared\Testify\Helper\LocatorHelperTrait;
@@ -63,6 +64,7 @@ class ProcessPunchoutOciLoginRequestChannelTest extends Unit
             sprintf('%s?session=%s', static::FRONTEND_START_URL, $sessionTransfer->getSessionTokenOrFail()),
             $responseTransfer->getRedirectUrl(),
         );
+        $this->assertSessionToken($sessionTransfer, (new ZedPunchoutGatewayConfig())->getStorefrontApiSessionTokenValidityInSeconds());
     }
 
     public function testGivenYvesConnectionAndRequestWhenProcessingLoginRequestThenSessionHasTokenAndRedirectUrlIsTheOciDefaultStartUrl(): void
@@ -76,9 +78,7 @@ class ProcessPunchoutOciLoginRequestChannelTest extends Unit
         // Assert
         $this->assertTrue($responseTransfer->getIsSuccess(), $responseTransfer->getErrorMessage() ?? '');
         $this->assertSame('/', $responseTransfer->getRedirectUrl());
-        $sessionTransfer = $this->findPunchoutSession($responseTransfer);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]+$/', $sessionTransfer->getSessionTokenOrFail());
-        $this->assertGreaterThan(time(), strtotime($sessionTransfer->getValidToOrFail()));
+        $this->assertSessionToken($this->findPunchoutSession($responseTransfer), (new ZedPunchoutGatewayConfig())->getSessionTokenValidityInSeconds());
     }
 
     public function testGivenYvesConnectionAndStorefrontApiRequestWhenProcessingLoginRequestThenConnectionIsNotFound(): void
@@ -176,6 +176,15 @@ class ProcessPunchoutOciLoginRequestChannelTest extends Unit
     protected function findPunchoutSession(PunchoutSessionStartResponseTransfer $responseTransfer): PunchoutSessionTransfer
     {
         return $this->tester->findPunchoutSessionByIdQuote($responseTransfer->getQuoteOrFail()->getIdQuoteOrFail());
+    }
+
+    protected function assertSessionToken(PunchoutSessionTransfer $sessionTransfer, int $expectedValidityInSeconds): void
+    {
+        $validityInSeconds = strtotime($sessionTransfer->getValidToOrFail()) - time();
+
+        $this->assertMatchesRegularExpression(sprintf('/^[0-9a-f]{%d}$/', (new ZedPunchoutGatewayConfig())->getSessionTokenLength()), $sessionTransfer->getSessionTokenOrFail());
+        $this->assertGreaterThan($expectedValidityInSeconds - 10, $validityInSeconds);
+        $this->assertLessThanOrEqual($expectedValidityInSeconds, $validityInSeconds);
     }
 
     /**

@@ -10,12 +10,15 @@ declare(strict_types = 1);
 namespace SprykerEcoTest\Zed\PunchoutGateway\Business;
 
 use Codeception\Test\Unit;
+use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\GlueAuthenticationRequestContextTransfer;
-use Generated\Shared\Transfer\OauthAccessTokenValidationRequestTransfer;
-use Generated\Shared\Transfer\OauthClientTransfer;
 use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\OauthResponseTransfer;
+use Spryker\Zed\BusinessOnBehalf\Communication\Plugin\Customer\DefaultCompanyUserCustomerTransferExpanderPlugin;
+use Spryker\Zed\CompanyUsersRestApi\Communication\Plugin\OauthCustomerConnector\CompanyUserOauthCustomerIdentifierExpanderPlugin;
+use Spryker\Zed\Customer\CustomerDependencyProvider;
 use Spryker\Zed\Oauth\OauthDependencyProvider;
+use Spryker\Zed\OauthCustomerConnector\OauthCustomerConnectorDependencyProvider;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\Oauth\PunchoutSessionOauthRequestGrantTypeConfigurationProviderPlugin;
 use SprykerEco\Zed\PunchoutGateway\Communication\Plugin\Oauth\PunchoutSessionOauthScopeProviderPlugin;
@@ -34,19 +37,19 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
 {
     use LocatorHelperTrait;
 
-    protected const string GLUE_STOREFRONT_API_APPLICATION = 'GLUE_STOREFRONT_API_APPLICATION';
-
     protected const string GLUE_BACKEND_API_APPLICATION = 'GLUE_BACKEND_API_APPLICATION';
 
     protected const string ERROR_TYPE_UNSUPPORTED_GRANT_TYPE = 'unsupported_grant_type';
 
     protected const string ERROR_TYPE_INVALID_REQUEST = 'invalid_request';
 
-    protected const string TOKEN_TYPE_BEARER = 'Bearer';
+    protected const string CUSTOMER_PASSWORD = 'Change123!PunchOut';
 
-    protected const int CUSTOMER_TOKEN_TTL_IN_SECONDS = 3600;
+    protected const string USER_IDENTIFIER_KEY_ID_COMPANY_USER = 'id_company_user';
 
-    protected const string OAUTH_CLIENT_SECRET = 'punchout-test-secret';
+    protected const string CUSTOMER_TOKEN_TTL_CHANGED = 'PT10M';
+
+    protected const int CUSTOMER_TOKEN_TTL_CHANGED_IN_SECONDS = 600;
 
     protected string $oauthClientIdentifier;
 
@@ -59,7 +62,7 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         ]);
         $this->tester->setDependency(OauthDependencyProvider::PLUGIN_USER_PROVIDER, [new PunchoutSessionOauthUserProviderPlugin()]);
         $this->tester->setDependency(OauthDependencyProvider::PLUGIN_SCOPE_PROVIDER, [new PunchoutSessionOauthScopeProviderPlugin()]);
-        $this->oauthClientIdentifier = $this->haveOauthClient();
+        $this->oauthClientIdentifier = $this->tester->haveOauthClient();
     }
 
     public function testGivenValidStorefrontApiSessionTokenWhenRequestingAccessTokenThenAccessTokenWithPunchoutMarkerAndWithoutRefreshTokenIsIssued(): void
@@ -68,26 +71,65 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         $punchoutSessionTransfer = $this->tester->haveStorefrontApiPunchoutSession();
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($punchoutSessionTransfer->getSessionTokenOrFail(), static::GLUE_STOREFRONT_API_APPLICATION);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($punchoutSessionTransfer->getSessionTokenOrFail(), PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
 
         // Assert
         $this->assertTrue($oauthResponseTransfer->getIsValid());
         $this->assertNull($oauthResponseTransfer->getRefreshToken());
-        $this->assertEqualsWithDelta(static::CUSTOMER_TOKEN_TTL_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
-        $userIdentifier = $this->decodeUserIdentifier($oauthResponseTransfer);
-        $this->assertSame($punchoutSessionTransfer->getIdPunchoutSession(), $userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_ID_PUNCHOUT_SESSION]);
-        $this->assertNotEmpty($userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]);
+        $this->assertEqualsWithDelta(PunchoutGatewayBusinessTester::CUSTOMER_TOKEN_TTL_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
+        $userIdentifier = $this->tester->decodeUserIdentifier($oauthResponseTransfer);
+        $this->assertEqualsWithDelta(
+            strtotime($userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]) - time(),
+            $oauthResponseTransfer->getExpiresIn(),
+            5,
+        );
         $this->assertSame($punchoutSessionTransfer->getIdCustomer(), $userIdentifier['id_customer']);
+    }
+
+    public function testGivenChangedCustomerTokenTtlWhenRequestingAccessTokenThenAccessTokenHasChangedTtl(): void
+    {
+        // Arrange
+        $this->tester->mockConfigMethod('getStorefrontApiCustomerTokenTtl', static::CUSTOMER_TOKEN_TTL_CHANGED);
+        $this->tester->setDependency(OauthDependencyProvider::PLUGIN_USER_PROVIDER, [
+            (new PunchoutSessionOauthUserProviderPlugin())->setBusinessFactory($this->tester->getFactory()),
+        ]);
+        $sessionToken = $this->tester->haveStorefrontApiPunchoutSession()->getSessionTokenOrFail();
+
+        // Act
+        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
+
+        // Assert
+        $this->assertTrue($oauthResponseTransfer->getIsValid());
+        $this->assertEqualsWithDelta(static::CUSTOMER_TOKEN_TTL_CHANGED_IN_SECONDS, $oauthResponseTransfer->getExpiresIn(), 5);
+    }
+
+    public function testGivenCustomerWithDefaultSecondCompanyUserWhenRequestingAccessTokenThenIdentifierEqualsPasswordGrantIdentifier(): void
+    {
+        // Arrange
+        $this->registerDefaultCompanyUserExpanderPlugins();
+        $customerTransfer = $this->tester->haveConfirmedCustomer([CustomerTransfer::PASSWORD => static::CUSTOMER_PASSWORD]);
+        $this->tester->haveCompanyUserOfCustomer($customerTransfer);
+        $defaultCompanyUserTransfer = $this->tester->haveCompanyUserOfCustomer($customerTransfer, true, true);
+        $sessionToken = $this->tester->haveStorefrontApiPunchoutSession([], [], $customerTransfer)->getSessionTokenOrFail();
+
+        // Act
+        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
+
+        // Assert
+        $userIdentifier = $this->tester->decodeUserIdentifier($oauthResponseTransfer);
+        $this->assertSame($defaultCompanyUserTransfer->getUuid(), $userIdentifier[static::USER_IDENTIFIER_KEY_ID_COMPANY_USER]);
+        unset($userIdentifier[PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT]);
+        $this->assertEquals($this->tester->getPasswordGrantUserIdentifier($customerTransfer, static::CUSTOMER_PASSWORD), $userIdentifier);
     }
 
     public function testGivenConsumedSessionTokenWhenRequestingAccessTokenAgainThenRequestIsInvalid(): void
     {
         // Arrange
         $sessionToken = $this->tester->haveStorefrontApiPunchoutSession()->getSessionTokenOrFail();
-        $this->processAccessTokenRequest($sessionToken, static::GLUE_STOREFRONT_API_APPLICATION);
+        $this->processAccessTokenRequest($sessionToken, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, static::GLUE_STOREFRONT_API_APPLICATION);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -96,7 +138,7 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
     public function testGivenNoSessionTokenWhenRequestingAccessTokenThenRequestIsInvalid(): void
     {
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest(null, static::GLUE_STOREFRONT_API_APPLICATION);
+        $oauthResponseTransfer = $this->processAccessTokenRequest(null, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -109,7 +151,7 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         $sessionToken = $this->tester->haveStorefrontApiPunchoutSession(['is_api' => false])->getSessionTokenOrFail();
 
         // Act
-        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, static::GLUE_STOREFRONT_API_APPLICATION);
+        $oauthResponseTransfer = $this->processAccessTokenRequest($sessionToken, PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION);
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
@@ -141,12 +183,18 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         $this->assertTrue($this->tester->isPunchoutSessionTokenValid($sessionToken));
     }
 
+    protected function registerDefaultCompanyUserExpanderPlugins(): void
+    {
+        $this->tester->setDependency(CustomerDependencyProvider::PLUGINS_CUSTOMER_TRANSFER_EXPANDER, [new DefaultCompanyUserCustomerTransferExpanderPlugin()]);
+        $this->tester->setDependency(OauthCustomerConnectorDependencyProvider::PLUGINS_OAUTH_CUSTOMER_IDENTIFIER_EXPANDER, [new CompanyUserOauthCustomerIdentifierExpanderPlugin()]);
+    }
+
     protected function processAccessTokenRequest(?string $sessionToken, ?string $requestApplication): OauthResponseTransfer
     {
         $oauthRequestTransfer = (new OauthRequestTransfer())
             ->setGrantType(PunchoutGatewayConfig::GRANT_TYPE_PUNCHOUT_SESSION)
             ->setClientId($this->oauthClientIdentifier)
-            ->setClientSecret(static::OAUTH_CLIENT_SECRET)
+            ->setClientSecret(PunchoutGatewayBusinessTester::OAUTH_CLIENT_SECRET)
             ->setPunchoutSessionToken($sessionToken);
 
         if ($requestApplication !== null) {
@@ -156,30 +204,5 @@ class ProcessPunchoutSessionAccessTokenRequestTest extends Unit
         }
 
         return $this->getLocator()->oauth()->facade()->processAccessTokenRequest($oauthRequestTransfer);
-    }
-
-    protected function haveOauthClient(): string
-    {
-        return $this->getLocator()->oauth()->facade()->saveClient(
-            (new OauthClientTransfer())
-                ->setIdentifier(uniqid('punchout-test-client-'))
-                ->setName('PunchOut test client')
-                ->setSecret(password_hash(static::OAUTH_CLIENT_SECRET, PASSWORD_BCRYPT))
-                ->setIsConfidential(true),
-        )->getIdentifierOrFail();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function decodeUserIdentifier(OauthResponseTransfer $oauthResponseTransfer): array
-    {
-        $validationResponseTransfer = $this->getLocator()->oauth()->facade()->validateAccessToken(
-            (new OauthAccessTokenValidationRequestTransfer())
-                ->setAccessToken($oauthResponseTransfer->getAccessToken())
-                ->setType(static::TOKEN_TYPE_BEARER),
-        );
-
-        return json_decode((string)$validationResponseTransfer->getOauthUserId(), true);
     }
 }

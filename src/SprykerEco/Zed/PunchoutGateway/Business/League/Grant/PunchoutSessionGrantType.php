@@ -19,13 +19,14 @@ use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Spryker\Zed\Oauth\Business\Model\League\Grant\GrantTypeInterface;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
-use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 
 /**
  * @property \Spryker\Zed\Oauth\Business\Model\League\Repositories\UserRepositoryInterface $userRepository
  */
 class PunchoutSessionGrantType extends AbstractGrant implements GrantTypeInterface
 {
+    use PunchoutAccessTokenTtlTrait;
+
     protected const string REQUEST_PARAMETER_PUNCHOUT_SESSION_TOKEN = 'punchout_session_token';
 
     protected const string REQUEST_PARAMETER_SCOPE = 'scope';
@@ -45,7 +46,12 @@ class PunchoutSessionGrantType extends AbstractGrant implements GrantTypeInterfa
         $user = $this->validateUser($request, $client);
 
         $finalizedScopes = $this->scopeRepository->finalizeScopes($scopes, $this->getIdentifier(), $client, $user->getIdentifier());
-        $accessToken = $this->issueAccessToken($this->getCustomerTokenTtl(), $client, $user->getIdentifier(), $finalizedScopes);
+        $accessToken = $this->issueAccessToken(
+            $this->createPunchoutAccessTokenTtl($this->getPunchoutExpiresAt($user->getIdentifier())),
+            $client,
+            $user->getIdentifier(),
+            $finalizedScopes,
+        );
 
         $this->getEmitter()->emit(new RequestEvent(RequestEvent::ACCESS_TOKEN_ISSUED, $request));
 
@@ -75,8 +81,10 @@ class PunchoutSessionGrantType extends AbstractGrant implements GrantTypeInterfa
         return $userEntity;
     }
 
-    protected function getCustomerTokenTtl(): DateInterval
+    protected function getPunchoutExpiresAt(string $userIdentifier): string
     {
-        return new DateInterval((new PunchoutGatewayConfig())->getStorefrontApiCustomerTokenTtl());
+        $userIdentifierData = (array)json_decode($userIdentifier, true, 512, JSON_THROW_ON_ERROR);
+
+        return (string)($userIdentifierData[SharedPunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT] ?? '');
     }
 }

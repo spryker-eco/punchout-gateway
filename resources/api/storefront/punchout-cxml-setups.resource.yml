@@ -1,0 +1,62 @@
+resource:
+    name: PunchoutCxmlSetups
+    shortName: punchout-cxml-setups
+    description: 'cXML PunchOut setup endpoint for the eProcurement system. Takes a cXML PunchOutSetupRequest and answers with a cXML PunchOutSetupResponse, not JSON:API.'
+    processor: SprykerEco\Glue\PunchoutGateway\Api\Storefront\Processor\PunchoutCxmlSetupsStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          name: createPunchoutCxmlSetup
+          uriTemplate: '/punchout-cxml-setup'
+          description: 'Starts a cXML PunchOut session of a Storefront API connection. The connection is found by the sender identity of the cXML document.'
+          read: false
+          deserialize: false
+          inputFormats:
+              xml: ['application/xml', 'text/xml']
+          openapiContext:
+              summary: 'Starts a cXML PunchOut session'
+              requestBody:
+                  content:
+                      text/xml:
+                          schema:
+                              type: string
+                              example: '<cXML payloadID="1@buyer.example.com" timestamp="2026-12-22T10:00:00+00:00"><Header>...</Header><Request><PunchOutSetupRequest operation="create">...</PunchOutSetupRequest></Request></cXML>'
+              responses:
+                  200:
+                      description: 'cXML PunchOutSetupResponse with the StartPage URL of the frontend. The URL contains the one-time session token.'
+                  401:
+                      description: 'cXML document with an error Status: unknown sender identity, wrong shared secret, a connection of another channel, or a connection without a frontend start URL.'
+
+        - type: Post
+          name: createPunchoutCxmlSetupForConnectionSlug
+          uriTemplate: '/punchout-cxml-setup/{connectionSlug}'
+          description: 'Starts a cXML PunchOut session of a Storefront API connection. The connection is found by the sender identity of the cXML document.'
+          read: false
+          deserialize: false
+          inputFormats:
+              xml: ['application/xml', 'text/xml']
+          openapiContext:
+              summary: 'Starts a cXML PunchOut session'
+              requestBody:
+                  content:
+                      text/xml:
+                          schema:
+                              type: string
+                              example: '<cXML payloadID="1@buyer.example.com" timestamp="2026-12-22T10:00:00+00:00"><Header>...</Header><Request><PunchOutSetupRequest operation="create">...</PunchOutSetupRequest></Request></cXML>'
+              responses:
+                  200:
+                      description: 'cXML PunchOutSetupResponse with the StartPage URL of the frontend. The URL contains the one-time session token.'
+                  401:
+                      description: 'cXML document with an error Status: unknown sender identity, wrong shared secret, a connection of another channel, or a connection without a frontend start URL.'
+
+    properties:
+        connectionSlug:
+            type: string
+            identifier: true
+            writable: false
+            readable: false
+            required: false
+            description: 'Optional path segment that the eProcurement system adds to the setup URL. Documentation only; the processor answers with the cXML document itself.'
+            openapiContext:
+                example: 'buyer-company'

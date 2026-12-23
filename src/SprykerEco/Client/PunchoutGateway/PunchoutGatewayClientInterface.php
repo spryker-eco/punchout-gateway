@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Client\PunchoutGateway;
 
+use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
@@ -53,7 +54,7 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Makes a Zed request.
+     * - Sends the PunchOut session token to Zed to find its session.
      * - Returns the PunchOut session context of a valid token. See `PunchoutGatewayFacadeInterface::getPunchoutSessionByToken()`.
      *
      * @api

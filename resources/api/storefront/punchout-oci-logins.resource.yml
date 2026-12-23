@@ -1,0 +1,46 @@
+resource:
+    name: PunchoutOciLogins
+    shortName: punchout-oci-logins
+    description: 'OCI PunchOut login endpoint for the buyer browser. Takes the OCI login form and redirects the browser to the frontend, not JSON:API.'
+    processor: SprykerEco\Glue\PunchoutGateway\Api\Storefront\Processor\PunchoutOciLoginsStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          uriTemplate: '/punchout-gateway/oci/{connectionSlug}'
+          description: 'Starts an OCI PunchOut session of a Storefront API connection. The connection is found by the full request path. Only POST is supported, a GET request gets 405.'
+          read: false
+          deserialize: false
+          requirements:
+              connectionSlug: '[a-zA-Z0-9_-]+'
+          inputFormats:
+              form: ['application/x-www-form-urlencoded']
+          openapiContext:
+              summary: 'Starts an OCI PunchOut session'
+              requestBody:
+                  content:
+                      application/x-www-form-urlencoded:
+                          schema:
+                              type: object
+                              required: [HOOK_URL]
+                              properties:
+                                  USERNAME: { type: string, example: 'buyer' }
+                                  PASSWORD: { type: string, example: 'secret' }
+                                  HOOK_URL: { type: string, example: 'https://eprocurement.example.com/oci/return' }
+                                  '~TARGET': { type: string, example: '_top' }
+              responses:
+                  302:
+                      description: 'Redirect to the frontend start URL of the connection. The URL contains the one-time session token in the session query parameter.'
+                  401:
+                      description: 'Empty body: unknown connection, wrong credentials, a connection of another channel, or a connection without a frontend start URL.'
+
+    properties:
+        connectionSlug:
+            type: string
+            identifier: true
+            writable: false
+            readable: false
+            required: false
+            description: 'Last path segment of the OCI login URL of the connection. Documentation only; the processor answers with a redirect itself.'
+            openapiContext:
+                example: 'buyer-company'

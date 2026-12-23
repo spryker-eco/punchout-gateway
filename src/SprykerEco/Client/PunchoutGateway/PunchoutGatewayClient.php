@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Client\PunchoutGateway;
 
+use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\PunchoutCxmlSetupRequestTransfer;
 use Generated\Shared\Transfer\PunchoutOciLoginRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
