@@ -20,8 +20,8 @@ class PunchoutFormDataBuilder implements PunchoutFormDataBuilderInterface
      * @param array<\SprykerEco\Yves\PunchoutGateway\Plugin\Form\PunchoutFormHandlerPluginInterface> $punchoutFormHandlerPlugins
      */
     public function __construct(
+        protected PunchoutLoggerInterface $punchoutLogger,
         protected array $punchoutFormHandlerPlugins,
-        protected PunchoutLoggerInterface $punchoutLogger
     ) {
     }
 
@@ -32,7 +32,7 @@ class PunchoutFormDataBuilder implements PunchoutFormDataBuilderInterface
                 continue;
             }
 
-            $this->punchoutLogger->logGenericInfoMessage('Form builder is running.', ['class' => $plugin::class]);
+            $this->punchoutLogger->logGenericInfoMessage('Cart transfer-back form builder is running.', ['class' => $plugin::class]);
 
             return $plugin->handle($quoteTransfer);
         }

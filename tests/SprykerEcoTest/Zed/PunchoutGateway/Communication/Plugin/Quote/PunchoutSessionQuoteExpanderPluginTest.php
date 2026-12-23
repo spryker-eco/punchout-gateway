@@ -30,19 +30,6 @@ class PunchoutSessionQuoteExpanderPluginTest extends Unit
 
     protected PunchoutGatewayCommunicationTester $tester;
 
-    public function testExpandReturnsUnchangedQuoteWhenIdQuoteIsNull(): void
-    {
-        // Arrange
-        $quoteTransfer = new QuoteTransfer();
-        $plugin = new PunchoutSessionQuoteExpanderPlugin();
-
-        // Act
-        $result = $plugin->expand($quoteTransfer);
-
-        // Assert
-        $this->assertNull($result->getPunchoutSession());
-    }
-
     public function testExpandSetsPunchoutSessionOnQuoteWhenSessionIsLinked(): void
     {
         // Arrange
@@ -64,5 +51,18 @@ class PunchoutSessionQuoteExpanderPluginTest extends Unit
         // Assert
         $this->assertNotNull($result->getPunchoutSession());
         $this->assertSame($quoteTransfer->getIdQuote(), $result->getPunchoutSession()->getIdQuote());
+    }
+
+    public function testExpandReturnsUnchangedQuoteWhenIdQuoteIsNull(): void
+    {
+        // Arrange
+        $quoteTransfer = new QuoteTransfer();
+        $plugin = new PunchoutSessionQuoteExpanderPlugin();
+
+        // Act
+        $result = $plugin->expand($quoteTransfer);
+
+        // Assert
+        $this->assertNull($result->getPunchoutSession());
     }
 }

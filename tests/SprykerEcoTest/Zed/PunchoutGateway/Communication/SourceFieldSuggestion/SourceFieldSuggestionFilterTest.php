@@ -61,15 +61,6 @@ class SourceFieldSuggestionFilterTest extends Unit
         $this->assertSame(['item.NAME'], $result);
     }
 
-    public function testFilterByTermWithNoMatchReturnsEmptyArray(): void
-    {
-        $suggestions = ['item.sku', 'item.name'];
-
-        $result = $this->createFilter()->filterByTerm($suggestions, 'nonexistent');
-
-        $this->assertSame([], $result);
-    }
-
     public function testFilterByTermAppliesLimitToFilteredResults(): void
     {
         $suggestions = ['item.sku', 'item.name', 'item.price', 'item.quantity'];
@@ -87,6 +78,15 @@ class SourceFieldSuggestionFilterTest extends Unit
         $result = $this->createFilter()->filterByTerm($suggestions, 'item.sku&item');
 
         $this->assertSame(['item.sku&item.sku', 'item.sku&item.name'], $result);
+    }
+
+    public function testFilterByTermWithNoMatchReturnsEmptyArray(): void
+    {
+        $suggestions = ['item.sku', 'item.name'];
+
+        $result = $this->createFilter()->filterByTerm($suggestions, 'nonexistent');
+
+        $this->assertSame([], $result);
     }
 
     public function testFilterByTermWithSeparatorAndNoTrailingMatchReturnsEmptyArray(): void

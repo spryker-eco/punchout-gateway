@@ -32,6 +32,35 @@ use SprykerEco\Zed\PunchoutGateway\Persistence\PunchoutGatewayRepositoryInterfac
  */
 class CxmlPunchoutQuoteFinderTest extends Unit
 {
+    public function testResolveQuoteReturnsExistingQuoteWhenStoreIdMatches(): void
+    {
+        $storeId = 1;
+
+        $existingQuoteTransfer = (new QuoteTransfer())
+            ->setIdQuote(42)
+            ->setStore((new StoreTransfer())->setIdStore($storeId));
+
+        $sessionTransfer = (new PunchoutSessionTransfer())->setIdQuote(42);
+
+        $repositoryMock = $this->createRepositoryMock();
+        $repositoryMock->method('findPunchoutSessionByBuyerCookie')->willReturn($sessionTransfer);
+
+        $quoteFacadeMock = $this->createQuoteFacadeMock();
+        $quoteFacadeMock->method('findQuoteById')->willReturn(
+            (new QuoteResponseTransfer())
+                ->setIsSuccessful(true)
+                ->setQuoteTransfer($existingQuoteTransfer),
+        );
+        $quoteFacadeMock->expects($this->never())->method('deleteQuote');
+
+        $finder = $this->createFinder($quoteFacadeMock, $repositoryMock);
+        $setupRequestTransfer = $this->buildSetupRequest('buyer-cookie-123', $storeId);
+
+        $result = $finder->resolveQuote($setupRequestTransfer);
+
+        $this->assertSame($existingQuoteTransfer, $result);
+    }
+
     public function testResolveQuoteReturnsDefaultWhenBuyerCookieIsNull(): void
     {
         $quoteFacadeMock = $this->createQuoteFacadeMock();
@@ -123,35 +152,6 @@ class CxmlPunchoutQuoteFinderTest extends Unit
         $this->assertSame(PunchoutGatewayConfig::DEFAULT_QUOTE_NAME, $result->getName());
     }
 
-    public function testResolveQuoteReturnsExistingQuoteWhenStoreIdMatches(): void
-    {
-        $storeId = 1;
-
-        $existingQuoteTransfer = (new QuoteTransfer())
-            ->setIdQuote(42)
-            ->setStore((new StoreTransfer())->setIdStore($storeId));
-
-        $sessionTransfer = (new PunchoutSessionTransfer())->setIdQuote(42);
-
-        $repositoryMock = $this->createRepositoryMock();
-        $repositoryMock->method('findPunchoutSessionByBuyerCookie')->willReturn($sessionTransfer);
-
-        $quoteFacadeMock = $this->createQuoteFacadeMock();
-        $quoteFacadeMock->method('findQuoteById')->willReturn(
-            (new QuoteResponseTransfer())
-                ->setIsSuccessful(true)
-                ->setQuoteTransfer($existingQuoteTransfer),
-        );
-        $quoteFacadeMock->expects($this->never())->method('deleteQuote');
-
-        $finder = $this->createFinder($quoteFacadeMock, $repositoryMock);
-        $setupRequestTransfer = $this->buildSetupRequest('buyer-cookie-123', $storeId);
-
-        $result = $finder->resolveQuote($setupRequestTransfer);
-
-        $this->assertSame($existingQuoteTransfer, $result);
-    }
-
     protected function buildSetupRequest(?string $buyerCookie, int $idStore): PunchoutSetupRequestTransfer
     {
         $cxmlSetupRequest = (new PunchoutCxmlSetupRequestTransfer())
@@ -169,8 +169,8 @@ class CxmlPunchoutQuoteFinderTest extends Unit
     ): CxmlPunchoutQuoteFinder {
         return new CxmlPunchoutQuoteFinder(
             $quoteFacadeMock ?? $this->createQuoteFacadeMock(),
-            $repositoryMock ?? $this->createRepositoryMock(),
             $loggerMock ?? $this->createLoggerMock(),
+            $repositoryMock ?? $this->createRepositoryMock(),
         );
     }
 

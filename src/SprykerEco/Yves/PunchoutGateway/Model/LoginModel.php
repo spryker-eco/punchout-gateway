@@ -32,10 +32,10 @@ class LoginModel implements LoginModelInterface
     protected const string SESSION_KEY_CURRENT_STORE = 'current_store';
 
     public function __construct(
-        protected TokenStorageInterface $securityTokenStorage,
         protected SessionClientInterface $sessionClient,
         protected CustomerClientInterface $customerClient,
         protected QuoteClientInterface $quoteClient,
+        protected TokenStorageInterface $securityTokenStorage,
     ) {
     }
 

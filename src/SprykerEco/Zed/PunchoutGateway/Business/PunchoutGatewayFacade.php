@@ -167,4 +167,30 @@ class PunchoutGatewayFacade extends AbstractFacade implements PunchoutGatewayFac
             ->createPunchoutOciLoginProcessor()
             ->processLoginRequest($punchoutOciLoginRequestTransfer);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function consumePunchoutSessionToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer {
+        return $this->getFactory()
+            ->createPunchoutSessionTokenConsumer()
+            ->consumeSessionToken($punchoutSessionStartRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer {
+        return $this->getFactory()
+            ->createPunchoutSessionReader()
+            ->getPunchoutSessionByToken($punchoutSessionStartRequestTransfer);
+    }
 }

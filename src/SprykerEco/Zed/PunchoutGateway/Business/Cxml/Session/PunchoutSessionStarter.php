@@ -12,6 +12,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Business\Cxml\Session;
 use Generated\Shared\Transfer\CustomerCriteriaTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
@@ -22,26 +23,26 @@ use SprykerEco\Zed\PunchoutGateway\PunchoutGatewayConfig;
 
 class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 {
-    protected const string ERROR_SESSION_INVALID = 'Punchout session is invalid or expired';
+    protected const string ERROR_SESSION_INVALID = 'PunchOut session is invalid or expired';
 
-    protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer not found';
+    protected const string ERROR_CUSTOMER_NOT_FOUND = 'Customer of the cXML session was not found.';
 
-    protected const string ERROR_SESSION_PROTOCOL_MISMATCH = 'The session is not a cXML session.';
+    protected const string ERROR_SESSION_PROTOCOL_MISMATCH = 'The PunchOut session is not a cXML session.';
 
     public function __construct(
         protected CustomerFacadeInterface $customerFacade,
         protected QuoteFacadeInterface $quoteFacade,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected PunchoutGatewayRepositoryInterface $repository,
         protected PunchoutGatewayConfig $config,
-        protected ConnectionChannelValidatorInterface $connectionChannelValidator,
     ) {
     }
 
     public function startSession(
         PunchoutSessionStartRequestTransfer $sessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer {
-        $this->punchoutLogger->logGenericInfoMessage('Starting session processing...');
+        $this->punchoutLogger->logGenericInfoMessage('Starting cXML session processing...');
 
         $punchoutSessionTransfer = $this->repository->findValidPunchoutSessionByToken(
             $sessionStartRequestTransfer->getSessionTokenOrFail(),
@@ -50,13 +51,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
         if ($punchoutSessionTransfer === null) {
             $this->punchoutLogger->logGenericErrorMessage(
                 SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
-                [
-                    'tokenPrefix' => mb_substr(
-                        $sessionStartRequestTransfer->getSessionTokenOrFail(),
-                        0,
-                        SharedPunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH,
-                    ),
-                ],
+                [PunchoutSessionTransfer::SESSION_TOKEN => $sessionStartRequestTransfer->getSessionTokenOrFail()],
             );
 
             return $this->createErrorResponse(static::ERROR_SESSION_INVALID);
@@ -79,7 +74,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
 
         if (!$punchoutSessionTransfer->getIdQuote()) {
             $this->punchoutLogger->logGenericInfoMessage(
-                'Quote was not created for this session.',
+                'Quote was not created for this cXML session.',
             );
         }
 
@@ -122,7 +117,7 @@ class PunchoutSessionStarter implements PunchoutSessionStarterInterface
             $responseTransfer->setQuote($quoteTransfer);
         }
 
-        $this->punchoutLogger->logGenericInfoMessage('Session processing is completed.');
+        $this->punchoutLogger->logGenericInfoMessage('cXML session processing is completed.');
 
         return $responseTransfer;
     }

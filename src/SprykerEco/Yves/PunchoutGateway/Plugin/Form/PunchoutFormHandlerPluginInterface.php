@@ -13,7 +13,7 @@ use Generated\Shared\Transfer\PunchoutFormDataTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 
 /**
- * Provides protocol-specific form data for punchout cart submission.
+ * Provides protocol-specific form data for PunchOut cart submission.
  *
  * @api
  */
@@ -21,8 +21,8 @@ interface PunchoutFormHandlerPluginInterface
 {
     /**
      * Specification:
-     * - Checks whether this handler is applicable for the given quote's punchout session.
-     * - Returns true when the quote carries punchout data matching this handler's protocol.
+     * - Checks whether this handler is applicable for the given quote's PunchOut session.
+     * - Returns true when the quote carries PunchOut data matching this handler's protocol.
      *
      * @api
      */

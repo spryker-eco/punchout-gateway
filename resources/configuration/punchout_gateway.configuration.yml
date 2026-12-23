@@ -7,13 +7,13 @@ features:
       order: 100
       tabs:
           - key: punchout
-            name: Punchout Gateway
+            name: PunchOut Gateway
             enabled: true
             order: 0
             groups:
                 - key: logging
                   name: Logging
-                  description: Controls request/response logging for the Punchout Gateway module.
+                  description: Controls request/response logging for the PunchOut Gateway module.
                   enabled: true
                   order: 0
                   scopes:
@@ -22,7 +22,7 @@ features:
                   settings:
                       - key: enable_logging
                         name: Enable Logging
-                        description: When enabled, the Punchout Gateway logs incoming and outgoing punchout requests and responses.
+                        description: When enabled, the PunchOut Gateway logs incoming and outgoing PunchOut requests and responses.
                         type: boolean
                         default_value: false
                         enabled: true

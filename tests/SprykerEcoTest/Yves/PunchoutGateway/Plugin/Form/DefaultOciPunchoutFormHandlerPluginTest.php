@@ -44,37 +44,6 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
 
     protected PunchoutGatewayYvesTester $tester;
 
-    public function testHandleReturnsNullWhenPunchoutSessionMissing(): void
-    {
-        // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
-        $quoteTransfer = new QuoteTransfer();
-
-        // Act
-        $result = $plugin->handle($quoteTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
-    public function testHandleReturnsNullWhenOciLoginRequestMissing(): void
-    {
-        // Arrange
-        $plugin = $this->buildPluginWithRealBuilder();
-        $quoteTransfer = (new QuoteTransfer())
-            ->setPunchoutSession(
-                (new PunchoutSessionTransfer())
-                    ->setBrowserFormPostUrl(static::ACTION_URL)
-                    ->setPunchoutData(new PunchoutSessionDataTransfer()),
-            );
-
-        // Act
-        $result = $plugin->handle($quoteTransfer);
-
-        // Assert
-        $this->assertNull($result);
-    }
-
     public function testHandleReturnsFormDataTransferWhenItemsPresent(): void
     {
         // Arrange
@@ -154,6 +123,37 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
         $this->assertTrue($plugin->isApplicable($quoteTransfer));
     }
 
+    public function testHandleReturnsNullWhenPunchoutSessionMissing(): void
+    {
+        // Arrange
+        $plugin = $this->buildPluginWithRealBuilder();
+        $quoteTransfer = new QuoteTransfer();
+
+        // Act
+        $result = $plugin->handle($quoteTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
+    public function testHandleReturnsNullWhenOciLoginRequestMissing(): void
+    {
+        // Arrange
+        $plugin = $this->buildPluginWithRealBuilder();
+        $quoteTransfer = (new QuoteTransfer())
+            ->setPunchoutSession(
+                (new PunchoutSessionTransfer())
+                    ->setBrowserFormPostUrl(static::ACTION_URL)
+                    ->setPunchoutData(new PunchoutSessionDataTransfer()),
+            );
+
+        // Act
+        $result = $plugin->handle($quoteTransfer);
+
+        // Assert
+        $this->assertNull($result);
+    }
+
     public function testisApplicableForNonOCIRequest()
     {
         $plugin = new DefaultOciPunchoutFormHandlerPlugin();
@@ -207,10 +207,10 @@ class DefaultOciPunchoutFormHandlerPluginTest extends Unit
     protected function createRealPunchoutGatewayService(): PunchoutGatewayServiceInterface
     {
         $config = new PunchoutGatewayConfig();
-        $fieldValueResolver = new FieldValueResolver([], new NullPunchoutLogger());
+        $fieldValueResolver = new FieldValueResolver(new NullPunchoutLogger(), []);
         $resolver = new MappingFieldResolver($fieldValueResolver);
 
-        $mapper = new OciFormDataMapper($config, $resolver);
+        $mapper = new OciFormDataMapper($resolver, $config);
 
         $factoryMock = $this->getMockBuilder(PunchoutGatewayServiceFactory::class)
             ->onlyMethods(['createOciFormDataMapper', 'createCxmlPunchoutOrderMessageMapper'])

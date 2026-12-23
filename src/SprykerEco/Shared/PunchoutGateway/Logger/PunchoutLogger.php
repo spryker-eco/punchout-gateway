@@ -19,6 +19,7 @@ use Generated\Shared\Transfer\QuoteErrorTransfer;
 use Generated\Shared\Transfer\QuoteResponseTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Spryker\Shared\Log\LoggerTrait;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
 use Throwable;
 
 class PunchoutLogger implements PunchoutLoggerInterface
@@ -150,7 +151,7 @@ class PunchoutLogger implements PunchoutLoggerInterface
             );
         }
 
-        return $this->removeSessionTokens($context);
+        return $this->stripSessionTokens($context);
     }
 
     /**
@@ -158,17 +159,19 @@ class PunchoutLogger implements PunchoutLoggerInterface
      *
      * @return array<mixed>
      */
-    protected function removeSessionTokens(array $context): array
+    protected function stripSessionTokens(array $context): array
     {
         foreach ($context as $key => $value) {
             if (in_array($key, static::SESSION_TOKEN_CONTEXT_KEYS, true)) {
-                unset($context[$key]);
+                $context[$key] = is_string($value)
+                    ? mb_substr($value, 0, PunchoutGatewayConfig::SESSION_TOKEN_LOG_PREFIX_LENGTH)
+                    : null;
 
                 continue;
             }
 
             if (is_array($value)) {
-                $context[$key] = $this->removeSessionTokens($value);
+                $context[$key] = $this->stripSessionTokens($value);
             }
         }
 

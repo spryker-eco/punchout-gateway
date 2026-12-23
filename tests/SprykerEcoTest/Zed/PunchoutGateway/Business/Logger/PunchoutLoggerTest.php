@@ -31,6 +31,8 @@ class PunchoutLoggerTest extends Unit
 {
     protected const string SESSION_TOKEN = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6';
 
+    protected const string SESSION_TOKEN_PREFIX = 'a1b2c3';
+
     public function testGivenResponseWithSessionTokensWhenLoggingSessionStartThenNoLogEntryContainsTheToken(): void
     {
         // Arrange
@@ -60,7 +62,7 @@ class PunchoutLoggerTest extends Unit
         }
     }
 
-    public function testGivenGenericContextWithSessionTokenWhenLoggingThenTheTokenIsRemoved(): void
+    public function testGivenGenericContextWithSessionTokenWhenLoggingThenTheTokenIsStrippedToThePrefix(): void
     {
         // Arrange
         $testHandler = new TestHandler();
@@ -72,8 +74,8 @@ class PunchoutLoggerTest extends Unit
 
         // Assert
         $records = $testHandler->getRecords();
-        $this->assertSame(['idPunchoutSession' => 7], $records[0]->context);
-        $this->assertSame(['session' => []], $records[1]->context);
+        $this->assertSame(['sessionToken' => static::SESSION_TOKEN_PREFIX, 'idPunchoutSession' => 7], $records[0]->context);
+        $this->assertSame(['session' => ['session_token' => static::SESSION_TOKEN_PREFIX]], $records[1]->context);
     }
 
     protected function createPunchoutLogger(LoggerInterface $logger): PunchoutLogger

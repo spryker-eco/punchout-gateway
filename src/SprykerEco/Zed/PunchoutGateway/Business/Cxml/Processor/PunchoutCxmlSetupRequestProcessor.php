@@ -28,7 +28,7 @@ use Throwable;
 
 class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProcessorInterface
 {
-    protected const string ERROR_SERVER_IDENTITY_MISSING = 'Server identity is missing or empty in the request.';
+    protected const string ERROR_SERVER_IDENTITY_MISSING = 'Sender identity is missing or empty in the cXML setup request.';
 
     protected const string PUNCH_OUT_C_XML_SETUP_REQUEST_PROCESSING_FAILED = 'PunchOut cXML setup request processing failed';
 
@@ -40,9 +40,9 @@ class PunchoutCxmlSetupRequestProcessor implements PunchoutCxmlSetupRequestProce
         protected SessionCreatorInterface $sessionCreator,
         protected ProcessorPluginResolverInterface $processorPluginResolver,
         protected PunchoutLoggerInterface $punchoutLogger,
-        protected PunchoutGatewayRepositoryInterface $repository,
         protected ConnectionChannelValidatorInterface $connectionChannelValidator,
         protected StartUrlValidatorInterface $startUrlValidator,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

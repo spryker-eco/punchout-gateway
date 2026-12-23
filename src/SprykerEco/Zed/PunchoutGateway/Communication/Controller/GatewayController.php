@@ -40,4 +40,10 @@ class GatewayController extends AbstractGatewayController
     ): PunchoutSessionStartResponseTransfer {
         return $this->getFacade()->startPunchoutCxmlSession($sessionStartRequestTransfer);
     }
+
+    public function getPunchoutSessionByTokenAction(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer {
+        return $this->getFacade()->getPunchoutSessionByToken($punchoutSessionStartRequestTransfer);
+    }
 }

@@ -9,10 +9,12 @@ declare(strict_types = 1);
 
 namespace SprykerEco\Zed\PunchoutGateway\Business;
 
+use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
 use Spryker\Zed\Calculation\Business\CalculationFacadeInterface;
 use Spryker\Zed\Currency\Business\CurrencyFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
+use Spryker\Zed\OauthCustomerConnector\Business\OauthCustomerConnectorFacadeInterface;
 use Spryker\Zed\Price\Business\PriceFacadeInterface;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use Spryker\Zed\Store\Business\StoreFacadeInterface;
@@ -44,6 +46,8 @@ use SprykerEco\Zed\PunchoutGateway\Business\Cxml\Validator\CxmlRequestValidator;
 use SprykerEco\Zed\PunchoutGateway\Business\Cxml\Validator\CxmlRequestValidatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Model\ProcessorPluginResolver;
 use SprykerEco\Zed\PunchoutGateway\Business\Model\ProcessorPluginResolverInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\Oauth\PunchoutSessionOauthUserProvider;
+use SprykerEco\Zed\PunchoutGateway\Business\Oauth\PunchoutSessionOauthUserProviderInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Oci\Authenticator\PunchoutOciAuthenticator;
 use SprykerEco\Zed\PunchoutGateway\Business\Oci\Authenticator\PunchoutOciAuthenticatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Oci\Customer\OciCustomerResolver;
@@ -58,6 +62,10 @@ use SprykerEco\Zed\PunchoutGateway\Business\Quote\PunchoutQuoteExpander;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\PunchoutQuoteExpanderInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreator;
 use SprykerEco\Zed\PunchoutGateway\Business\Quote\QuoteCreatorInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\PunchoutSessionReader;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\PunchoutSessionReaderInterface;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\PunchoutSessionTokenConsumer;
+use SprykerEco\Zed\PunchoutGateway\Business\Session\PunchoutSessionTokenConsumerInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreator;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionCreatorInterface;
 use SprykerEco\Zed\PunchoutGateway\Business\Session\SessionTokenGenerator;
@@ -103,9 +111,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createSessionCreator(),
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
-            $this->getRepository(),
             $this->createConnectionChannelValidator(),
             $this->createStartUrlValidator(),
+            $this->getRepository(),
         );
     }
 
@@ -116,9 +124,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->createSessionCreator(),
             $this->createProcessorPluginResolver(),
             $this->getPunchoutLogger(),
-            $this->getRepository(),
             $this->createConnectionChannelValidator(),
             $this->createStartUrlResolver(),
+            $this->getRepository(),
         );
     }
 
@@ -128,9 +136,9 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
             $this->getCustomerFacade(),
             $this->getQuoteFacade(),
             $this->getPunchoutLogger(),
+            $this->createConnectionChannelValidator(),
             $this->getRepository(),
             $this->getConfig(),
-            $this->createConnectionChannelValidator(),
         );
     }
 
@@ -162,16 +170,16 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     public function createPunchoutOciAuthenticator(): PunchoutOciAuthenticatorInterface
     {
         return new PunchoutOciAuthenticator(
-            $this->getRepository(),
             $this->getPunchoutLogger(),
+            $this->getRepository(),
         );
     }
 
     public function createPunchoutQuoteExpander(): PunchoutQuoteExpanderInterface
     {
         return new PunchoutQuoteExpander(
-            $this->getRepository(),
             $this->getPunchoutSessionInQuoteExpanderPlugins(),
+            $this->getRepository(),
         );
     }
 
@@ -214,8 +222,8 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     {
         return new CxmlPunchoutQuoteFinder(
             $this->getQuoteFacade(),
-            $this->getRepository(),
             $this->getPunchoutLogger(),
+            $this->getRepository(),
         );
     }
 
@@ -236,6 +244,37 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     {
         return new PunchoutCxmlAuthenticator(
             $this->getPunchoutLogger(),
+        );
+    }
+
+    public function createPunchoutSessionTokenConsumer(): PunchoutSessionTokenConsumerInterface
+    {
+        return new PunchoutSessionTokenConsumer(
+            $this->getCustomerFacade(),
+            $this->createConnectionChannelValidator(),
+            $this->getPunchoutLogger(),
+            $this->getEntityManager(),
+            $this->getRepository(),
+        );
+    }
+
+    public function createPunchoutSessionReader(): PunchoutSessionReaderInterface
+    {
+        return new PunchoutSessionReader(
+            $this->getQuoteFacade(),
+            $this->createConnectionChannelValidator(),
+            $this->getPunchoutLogger(),
+            $this->getRepository(),
+        );
+    }
+
+    public function createPunchoutSessionOauthUserProvider(): PunchoutSessionOauthUserProviderInterface
+    {
+        return new PunchoutSessionOauthUserProvider(
+            $this->getOauthCustomerConnectorFacade(),
+            $this->getUtilEncodingService(),
+            $this->createPunchoutSessionTokenConsumer(),
+            $this->getConfig(),
         );
     }
 
@@ -316,5 +355,15 @@ class PunchoutGatewayBusinessFactory extends AbstractBusinessFactory
     public function getPriceFacade(): PriceFacadeInterface
     {
         return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::FACADE_PRICE);
+    }
+
+    public function getOauthCustomerConnectorFacade(): OauthCustomerConnectorFacadeInterface
+    {
+        return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::FACADE_OAUTH_CUSTOMER_CONNECTOR);
+    }
+
+    public function getUtilEncodingService(): UtilEncodingServiceInterface
+    {
+        return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::SERVICE_UTIL_ENCODING);
     }
 }

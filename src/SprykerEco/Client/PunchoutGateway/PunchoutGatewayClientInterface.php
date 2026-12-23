@@ -30,7 +30,7 @@ interface PunchoutGatewayClientInterface
 
     /**
      * Specification:
-     * - Validates the punchout session token via Zed.
+     * - Validates the PunchOut session token via Zed.
      * - Returns customer and store data for session login.
      * - Returns isSuccess=false if token is invalid, expired, or connection inactive.
      *
@@ -49,5 +49,16 @@ interface PunchoutGatewayClientInterface
      */
     public function processPunchoutOciStartRequest(
         PunchoutOciLoginRequestTransfer $punchoutOciLoginRequestTransfer,
+    ): PunchoutSessionStartResponseTransfer;
+
+    /**
+     * Specification:
+     * - Makes a Zed request.
+     * - Returns the PunchOut session context of a valid token. See `PunchoutGatewayFacadeInterface::getPunchoutSessionByToken()`.
+     *
+     * @api
+     */
+    public function getPunchoutSessionByToken(
+        PunchoutSessionStartRequestTransfer $punchoutSessionStartRequestTransfer,
     ): PunchoutSessionStartResponseTransfer;
 }

@@ -32,7 +32,7 @@ interface PunchoutSessionInQuoteExpanderPluginInterface
 
     /**
      * Specification:
-     * - Expands the punchout session transfer before it is assigned to Quote.
+     * - Expands the PunchOut session transfer before it is assigned to Quote.
      *
      * @api
      */

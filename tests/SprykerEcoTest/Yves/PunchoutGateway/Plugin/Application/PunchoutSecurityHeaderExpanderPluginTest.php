@@ -27,21 +27,6 @@ class PunchoutSecurityHeaderExpanderPluginTest extends Unit
 {
     protected PunchoutGatewayYvesTester $tester;
 
-    public function testExpandReturnsHeadersUnchangedWhenSessionHasNoCspFragment(): void
-    {
-        // Arrange
-        $sessionClientMock = $this->createMock(SessionClientInterface::class);
-        $sessionClientMock->method('get')->willReturn(null);
-        $expander = new PunchoutSecurityHeaderExpander($sessionClientMock);
-        $headers = ['Content-Security-Policy' => "default-src 'self'"];
-
-        // Act
-        $result = $expander->expand($headers);
-
-        // Assert
-        $this->assertSame($headers, $result);
-    }
-
     public function testExpandSetsCspHeaderWhenNoneExistsAndSessionHasFragment(): void
     {
         // Arrange
@@ -76,5 +61,20 @@ class PunchoutSecurityHeaderExpanderPluginTest extends Unit
         // Assert
         $this->assertStringContainsString("default-src 'self'", $result['Content-Security-Policy']);
         $this->assertStringContainsString("form-action 'self' https://erp.example.com", $result['Content-Security-Policy']);
+    }
+
+    public function testExpandReturnsHeadersUnchangedWhenSessionHasNoCspFragment(): void
+    {
+        // Arrange
+        $sessionClientMock = $this->createMock(SessionClientInterface::class);
+        $sessionClientMock->method('get')->willReturn(null);
+        $expander = new PunchoutSecurityHeaderExpander($sessionClientMock);
+        $headers = ['Content-Security-Policy' => "default-src 'self'"];
+
+        // Act
+        $result = $expander->expand($headers);
+
+        // Assert
+        $this->assertSame($headers, $result);
     }
 }

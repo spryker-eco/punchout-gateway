@@ -54,7 +54,7 @@ interface PunchoutProcessorPluginInterface
 
     /**
      * Specification:
-     * - Finds an existing quote for this punchout session or returns an empty QuoteTransfer.
+     * - Finds an existing quote for this PunchOut session or returns an empty QuoteTransfer.
      *
      * @api
      */
@@ -75,7 +75,7 @@ interface PunchoutProcessorPluginInterface
 
     /**
      * Specification:
-     * - Expands the punchout session transfer with connection-specific fields before persistence.
+     * - Expands the PunchOut session transfer with connection-specific fields before persistence.
      *
      * @api
      */

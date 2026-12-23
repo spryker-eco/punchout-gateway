@@ -19,8 +19,8 @@ class PunchoutQuoteExpander implements PunchoutQuoteExpanderInterface
      * @param array<\SprykerEco\Zed\PunchoutGateway\Dependency\Plugin\PunchoutSessionInQuoteExpanderPluginInterface> $expanderPlugins
      */
     public function __construct(
-        protected PunchoutGatewayRepositoryInterface $repository,
         protected array $expanderPlugins,
+        protected PunchoutGatewayRepositoryInterface $repository,
     ) {
     }
 

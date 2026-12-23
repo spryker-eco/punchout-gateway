@@ -85,10 +85,10 @@ class PunchoutGatewayFactory extends AbstractFactory
     public function createLoginModel(): LoginModelInterface
     {
         return new LoginModel(
-            $this->getSecurityTokenStorage(),
             $this->getSessionClient(),
             $this->getCustomerClient(),
             $this->getQuoteClient(),
+            $this->getSecurityTokenStorage(),
         );
     }
 
@@ -126,8 +126,8 @@ class PunchoutGatewayFactory extends AbstractFactory
     public function createPunchoutFormDataBuilder(): PunchoutFormDataBuilderInterface
     {
         return new PunchoutFormDataBuilder(
-            $this->getPunchoutFormHandlerPlugins(),
             $this->createPunchoutLogger(),
+            $this->getPunchoutFormHandlerPlugins(),
         );
     }
 

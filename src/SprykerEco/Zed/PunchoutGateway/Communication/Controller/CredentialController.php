@@ -32,7 +32,7 @@ class CredentialController extends AbstractController
         $punchoutCredentialTransfer = $this->getFacade()->findPunchoutCredentialById($idPunchoutCredential);
 
         if ($punchoutCredentialTransfer === null) {
-            $this->addErrorMessage('Punchout connection with ID %id not found.', ['%id' => $idPunchoutCredential]);
+            $this->addErrorMessage('PunchOut connection with ID %id not found.', ['%id' => $idPunchoutCredential]);
 
             return $this->redirectResponse($redirectUrl);
         }
@@ -61,7 +61,7 @@ class CredentialController extends AbstractController
         $punchoutCredentialTransfer = $this->getFacade()->findPunchoutCredentialById($idPunchoutCredential);
 
         if ($punchoutCredentialTransfer === null) {
-            $this->addErrorMessage('Punchout credential with ID %id not found.', ['%id' => $idPunchoutCredential]);
+            $this->addErrorMessage('PunchOut credential with ID %id not found.', ['%id' => $idPunchoutCredential]);
 
             return $this->redirectResponse(
                 sprintf('%s?%s=%d', PunchoutGatewayConfig::URL_EDIT, PunchoutGatewayConfig::PARAM_ID_CONNECTION, $idPunchoutConnection),

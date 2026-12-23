@@ -23,8 +23,8 @@ class PunchoutOciAuthenticator implements PunchoutOciAuthenticatorInterface
     protected const string FAILURE_REASON_INVALID_PASSWORD = 'Password does not match';
 
     public function __construct(
-        protected PunchoutGatewayRepositoryInterface $punchoutGatewayRepository,
         protected PunchoutLoggerInterface $punchoutLogger,
+        protected PunchoutGatewayRepositoryInterface $punchoutGatewayRepository,
     ) {
     }
 

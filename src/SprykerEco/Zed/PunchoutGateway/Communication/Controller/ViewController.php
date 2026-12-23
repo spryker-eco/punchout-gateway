@@ -33,7 +33,7 @@ class ViewController extends AbstractController
         $punchoutConnectionTransfer = $this->getFacade()->findPunchoutConnectionById($idPunchoutConnection);
 
         if ($punchoutConnectionTransfer === null) {
-            $this->addErrorMessage('Punchout connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
+            $this->addErrorMessage('PunchOut connection with ID %id not found.', ['%id' => $idPunchoutConnection]);
 
             return $this->redirectResponse(PunchoutGatewayConfig::URL_LIST);
         }

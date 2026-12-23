@@ -12,6 +12,7 @@ namespace SprykerEco\Zed\PunchoutGateway\Communication;
 use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Kernel\Communication\AbstractCommunicationFactory;
+use Spryker\Zed\OauthCustomerConnector\Business\OauthCustomerConnectorFacadeInterface;
 use Spryker\Zed\Store\Business\StoreFacadeInterface;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use SprykerEco\Zed\PunchoutGateway\Communication\Form\CustomerChoiceLoader;
@@ -71,8 +72,8 @@ class PunchoutGatewayCommunicationFactory extends AbstractCommunicationFactory
     {
         return new PunchoutConnectionFormDataProvider(
             $this->getStoreFacade(),
-            $this->getProcessorPlugins(),
             $this->getPunchoutGatewayService(),
+            $this->getProcessorPlugins(),
         );
     }
 
@@ -122,6 +123,11 @@ class PunchoutGatewayCommunicationFactory extends AbstractCommunicationFactory
     public function getUtilEncodingService(): UtilEncodingServiceInterface
     {
         return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::SERVICE_UTIL_ENCODING);
+    }
+
+    public function getOauthCustomerConnectorFacade(): OauthCustomerConnectorFacadeInterface
+    {
+        return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::FACADE_OAUTH_CUSTOMER_CONNECTOR);
     }
 
     /**

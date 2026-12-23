@@ -39,8 +39,8 @@ class CxmlPunchoutOrderMessageMapper implements CxmlPunchoutOrderMessageMapperIn
     public function __construct(
         protected CxmlEncoderInterface $cxmlEncoder,
         protected PunchoutLoggerInterface $punchoutLogger,
-        protected PunchoutGatewayConfig $config,
         protected MappingFieldResolverInterface $mappingFieldResolver,
+        protected PunchoutGatewayConfig $config,
     ) {
     }
 

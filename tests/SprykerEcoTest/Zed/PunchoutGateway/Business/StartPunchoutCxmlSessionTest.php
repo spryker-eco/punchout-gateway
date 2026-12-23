@@ -14,6 +14,7 @@ use DateTime;
 use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\PunchoutConnectionTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
+use Generated\Shared\Transfer\PunchoutSessionTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
 use SprykerEco\Shared\PunchoutGateway\Logger\PunchoutLoggerInterface;
@@ -43,6 +44,32 @@ class StartPunchoutCxmlSessionTest extends Unit
         $this->storeTransfer = $this->getLocator()->store()->facade()->getAllStores()[0];
     }
 
+    public function testStartCxmlSessionWithQuoteReturnsSuccessfulResponse(): void
+    {
+        $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
+        $connectionTransfer = $this->createCxmlConnection();
+        $quoteTransfer = $this->createQuoteForCustomer($customerTransfer);
+
+        $sessionTransfer = $this->tester->havePunchoutSession([
+            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
+            'fk_customer' => $customerTransfer->getIdCustomer(),
+            'fk_quote' => $quoteTransfer->getIdQuote(),
+        ]);
+
+        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession(
+            $this->buildSessionStartRequest($sessionTransfer->getSessionToken()),
+        );
+
+        $this->assertTrue($responseTransfer->getIsSuccess(), $responseTransfer->getErrorMessage() ?? '');
+        $this->assertNotNull($responseTransfer->getCustomer());
+        $this->assertSame($customerTransfer->getIdCustomer(), $responseTransfer->getCustomer()->getIdCustomer());
+        $this->assertSame($this->storeTransfer->getName(), $responseTransfer->getStoreName());
+        $this->assertNotNull($responseTransfer->getQuote());
+        $this->assertSame($quoteTransfer->getIdQuote(), $responseTransfer->getQuote()->getIdQuote());
+        // Quote's customer is overridden with the freshly resolved customer
+        $this->assertSame($customerTransfer->getIdCustomer(), $responseTransfer->getQuote()->getCustomer()->getIdCustomer());
+    }
+
     public function testStartCxmlSessionWithInvalidTokenReturnsError(): void
     {
         $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession(
@@ -50,10 +77,10 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
-    public function testStartCxmlSessionWithUnknownTokenLogsOnlyTheTokenPrefix(): void
+    public function testStartCxmlSessionWithUnknownTokenLogsTheSessionNotFoundErrorWithTheToken(): void
     {
         // Arrange
         $sessionToken = sprintf('abcdef_unknown_token_%s', uniqid());
@@ -62,7 +89,7 @@ class StartPunchoutCxmlSessionTest extends Unit
             ->method('logGenericErrorMessage')
             ->with(
                 SharedPunchoutGatewayConfig::ERROR_SESSION_NOT_FOUND,
-                ['tokenPrefix' => 'abcdef'],
+                [PunchoutSessionTransfer::SESSION_TOKEN => $sessionToken],
             );
         $this->tester->mockFactoryMethod('getPunchoutLogger', $punchoutLoggerMock);
 
@@ -93,7 +120,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithInactiveConnectionReturnsError(): void
@@ -113,7 +140,7 @@ class StartPunchoutCxmlSessionTest extends Unit
         );
 
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithSessionOfStorefrontApiConnectionReturnsError(): void
@@ -126,7 +153,7 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         // Assert
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     public function testStartCxmlSessionWithOciSessionReturnsError(): void
@@ -142,33 +169,7 @@ class StartPunchoutCxmlSessionTest extends Unit
 
         // Assert
         $this->assertFalse($responseTransfer->getIsSuccess());
-        $this->assertSame('Punchout session is invalid or expired', $responseTransfer->getErrorMessage());
-    }
-
-    public function testStartCxmlSessionWithQuoteReturnsSuccessfulResponse(): void
-    {
-        $customerTransfer = $this->tester->haveConfirmedCustomer(['storeName' => $this->storeTransfer->getName()]);
-        $connectionTransfer = $this->createCxmlConnection();
-        $quoteTransfer = $this->createQuoteForCustomer($customerTransfer);
-
-        $sessionTransfer = $this->tester->havePunchoutSession([
-            'fk_punchout_connection' => $connectionTransfer->getIdPunchoutConnection(),
-            'fk_customer' => $customerTransfer->getIdCustomer(),
-            'fk_quote' => $quoteTransfer->getIdQuote(),
-        ]);
-
-        $responseTransfer = $this->tester->getFacade()->startPunchoutCxmlSession(
-            $this->buildSessionStartRequest($sessionTransfer->getSessionToken()),
-        );
-
-        $this->assertTrue($responseTransfer->getIsSuccess(), $responseTransfer->getErrorMessage() ?? '');
-        $this->assertNotNull($responseTransfer->getCustomer());
-        $this->assertSame($customerTransfer->getIdCustomer(), $responseTransfer->getCustomer()->getIdCustomer());
-        $this->assertSame($this->storeTransfer->getName(), $responseTransfer->getStoreName());
-        $this->assertNotNull($responseTransfer->getQuote());
-        $this->assertSame($quoteTransfer->getIdQuote(), $responseTransfer->getQuote()->getIdQuote());
-        // Quote's customer is overridden with the freshly resolved customer
-        $this->assertSame($customerTransfer->getIdCustomer(), $responseTransfer->getQuote()->getCustomer()->getIdCustomer());
+        $this->assertSame('PunchOut session is invalid or expired', $responseTransfer->getErrorMessage());
     }
 
     /**
