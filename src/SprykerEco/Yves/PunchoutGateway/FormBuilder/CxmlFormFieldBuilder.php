@@ -21,6 +21,6 @@ class CxmlFormFieldBuilder implements CxmlFormFieldBuilderInterface
 
     public function build(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
-        return $this->punchoutGatewayService->buildPunchoutFormData($quoteTransfer);
+        return $this->punchoutGatewayService->mapCxmlFormData($quoteTransfer);
     }
 }

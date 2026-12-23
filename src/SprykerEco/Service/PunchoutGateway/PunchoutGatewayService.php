@@ -129,9 +129,9 @@ class PunchoutGatewayService extends AbstractService implements PunchoutGatewayS
      *
      * @api
      */
-    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
+    public function mapCxmlFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
     {
-        return $this->getFactory()->createPunchoutFormDataBuilder()->buildPunchoutFormData($quoteTransfer);
+        return $this->getFactory()->createCxmlFormDataMapper()->mapCxmlFormData($quoteTransfer);
     }
 
     /**

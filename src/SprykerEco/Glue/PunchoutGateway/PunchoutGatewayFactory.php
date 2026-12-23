@@ -12,11 +12,17 @@ namespace SprykerEco\Glue\PunchoutGateway;
 use Spryker\Glue\Kernel\AbstractFactory;
 use SprykerEco\Glue\PunchoutGateway\Mapper\RestCartsAttributesMapper;
 use SprykerEco\Glue\PunchoutGateway\Mapper\RestCartsAttributesMapperInterface;
+use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 
 class PunchoutGatewayFactory extends AbstractFactory
 {
     public function createRestCartsAttributesMapper(): RestCartsAttributesMapperInterface
     {
         return new RestCartsAttributesMapper();
+    }
+
+    public function getPunchoutGatewayService(): PunchoutGatewayServiceInterface
+    {
+        return $this->getProvidedDependency(PunchoutGatewayDependencyProvider::SERVICE_PUNCHOUT_GATEWAY);
     }
 }

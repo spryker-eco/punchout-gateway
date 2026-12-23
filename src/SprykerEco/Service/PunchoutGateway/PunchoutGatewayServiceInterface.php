@@ -113,13 +113,14 @@ interface PunchoutGatewayServiceInterface
 
     /**
      * Specification:
-     * - Builds the transfer-back form data for the PunchOut protocol of the quote: cXML or OCI.
-     * - Returns `null` when the quote has no PunchOut session, the protocol is not supported or the form data is incomplete.
-     * - Does not run the Yves form handler plugins (`PunchoutFormHandlerPluginInterface`).
+     * - Builds the cXML transfer-back form data from the quote.
+     * - Sets the action URL to `QuoteTransfer.punchoutSession.browserFormPostUrl`.
+     * - Sets the `cxml-urlencoded` field to the cXML `PunchOutOrderMessage` of the quote.
+     * - Returns `null` when the quote has no browser form post URL or the `PunchOutOrderMessage` is empty.
      *
      * @api
      */
-    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+    public function mapCxmlFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
 
     /**
      * Specification:

@@ -15,10 +15,10 @@ use SprykerEco\Service\PunchoutGateway\Builder\CxmlBuilder;
 use SprykerEco\Service\PunchoutGateway\Builder\CxmlBuilderInterface;
 use SprykerEco\Service\PunchoutGateway\Builder\CxmlSetupResponseBuilder;
 use SprykerEco\Service\PunchoutGateway\Builder\CxmlSetupResponseBuilderInterface;
-use SprykerEco\Service\PunchoutGateway\Builder\PunchoutFormDataBuilder;
-use SprykerEco\Service\PunchoutGateway\Builder\PunchoutFormDataBuilderInterface;
 use SprykerEco\Service\PunchoutGateway\Encoder\CxmlEncoder;
 use SprykerEco\Service\PunchoutGateway\Encoder\CxmlEncoderInterface;
+use SprykerEco\Service\PunchoutGateway\Mapper\CxmlFormDataMapper;
+use SprykerEco\Service\PunchoutGateway\Mapper\CxmlFormDataMapperInterface;
 use SprykerEco\Service\PunchoutGateway\Mapper\CxmlPunchoutOrderMessageMapper;
 use SprykerEco\Service\PunchoutGateway\Mapper\CxmlPunchoutOrderMessageMapperInterface;
 use SprykerEco\Service\PunchoutGateway\Mapper\OciFormDataMapper;
@@ -61,12 +61,9 @@ class PunchoutGatewayServiceFactory extends AbstractServiceFactory
         );
     }
 
-    public function createPunchoutFormDataBuilder(): PunchoutFormDataBuilderInterface
+    public function createCxmlFormDataMapper(): CxmlFormDataMapperInterface
     {
-        return new PunchoutFormDataBuilder(
-            $this->createCxmlPunchoutOrderMessageMapper(),
-            $this->createOciFormDataMapper(),
-        );
+        return new CxmlFormDataMapper($this->createCxmlPunchoutOrderMessageMapper());
     }
 
     public function createCxmlPunchoutOrderMessageMapper(): CxmlPunchoutOrderMessageMapperInterface

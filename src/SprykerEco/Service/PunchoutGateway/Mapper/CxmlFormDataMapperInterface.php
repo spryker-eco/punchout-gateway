@@ -7,12 +7,12 @@
 
 declare(strict_types = 1);
 
-namespace SprykerEco\Service\PunchoutGateway\Builder;
+namespace SprykerEco\Service\PunchoutGateway\Mapper;
 
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 
-interface PunchoutFormDataBuilderInterface
+interface CxmlFormDataMapperInterface
 {
-    public function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
+    public function mapCxmlFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer;
 }

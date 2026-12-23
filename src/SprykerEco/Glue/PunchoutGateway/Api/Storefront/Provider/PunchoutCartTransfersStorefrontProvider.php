@@ -15,17 +15,21 @@ use Generated\Shared\Transfer\QuoteTransfer;
 use Spryker\ApiPlatform\Exception\GlueApiException;
 use Spryker\ApiPlatform\State\Provider\AbstractStorefrontProvider;
 use Spryker\Client\CartsRestApi\CartsRestApiClientInterface;
+use Spryker\Service\Container\Attributes\Plugins;
 use SprykerEco\Glue\PunchoutGateway\PunchoutGatewayConfig;
-use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
 {
     protected const string URI_VARIABLE_CART_ID = 'cartId';
 
+    /**
+     * @param array<\SprykerEco\Glue\PunchoutGateway\Dependency\Plugin\PunchoutFormHandlerPluginInterface> $punchoutFormHandlerPlugins
+     */
     public function __construct(
         protected CartsRestApiClientInterface $cartsRestApiClient,
-        protected PunchoutGatewayServiceInterface $punchoutGatewayService,
+        #[Plugins(dependencyProviderMethod: 'getPunchoutFormHandlerPlugins')]
+        protected array $punchoutFormHandlerPlugins = [],
     ) {
     }
 
@@ -45,7 +49,7 @@ class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
             );
         }
 
-        $punchoutFormDataTransfer = $this->punchoutGatewayService->buildPunchoutFormData($quoteTransfer);
+        $punchoutFormDataTransfer = $this->buildPunchoutFormData($quoteTransfer);
 
         if ($punchoutFormDataTransfer === null) {
             throw new GlueApiException(
@@ -56,6 +60,17 @@ class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
         }
 
         return $this->mapPunchoutFormDataTransferToResource($cartId, $punchoutFormDataTransfer);
+    }
+
+    protected function buildPunchoutFormData(QuoteTransfer $quoteTransfer): ?PunchoutFormDataTransfer
+    {
+        foreach ($this->punchoutFormHandlerPlugins as $punchoutFormHandlerPlugin) {
+            if ($punchoutFormHandlerPlugin->isApplicable($quoteTransfer)) {
+                return $punchoutFormHandlerPlugin->handle($quoteTransfer);
+            }
+        }
+
+        return null;
     }
 
     protected function findCustomerQuote(string $cartId): ?QuoteTransfer
