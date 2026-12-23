@@ -10,6 +10,7 @@ declare(strict_types = 1);
 namespace SprykerEcoTest\Client\PunchoutGateway\Plugin\Oauth;
 
 use Codeception\Test\Unit;
+use DateTimeImmutable;
 use Generated\Shared\Transfer\OauthRequestTransfer;
 use SprykerEco\Client\PunchoutGateway\Plugin\Oauth\PunchoutCompanyUserOauthRequestExpanderPlugin;
 use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
@@ -24,7 +25,7 @@ use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
  */
 class PunchoutCompanyUserOauthRequestExpanderPluginTest extends Unit
 {
-    protected const string PUNCHOUT_EXPIRES_AT = '2030-01-01T10:00:00+00:00';
+    protected const string PUNCHOUT_EXPIRES_AT_REMAINING = '+1 year';
 
     protected const string GRANT_TYPE_PASSWORD = 'password';
 
@@ -35,13 +36,14 @@ class PunchoutCompanyUserOauthRequestExpanderPluginTest extends Unit
     public function testGivenIdCompanyUserRequestWithPunchoutMarkerWhenExpandingThenPunchoutValuesAndStorefrontApiContextAreSet(): void
     {
         // Arrange
-        $oauthRequestTransfer = $this->createOauthRequestTransfer(PunchoutGatewayConfig::GRANT_TYPE_ID_COMPANY_USER, $this->createPunchoutClaims());
+        $punchoutExpiresAt = $this->formatPunchoutExpiresAt();
+        $oauthRequestTransfer = $this->createOauthRequestTransfer(PunchoutGatewayConfig::GRANT_TYPE_ID_COMPANY_USER, $this->createPunchoutClaims($punchoutExpiresAt));
 
         // Act
         $result = (new PunchoutCompanyUserOauthRequestExpanderPlugin())->expand($oauthRequestTransfer);
 
         // Assert
-        $this->assertSame(static::PUNCHOUT_EXPIRES_AT, $result->getPunchoutExpiresAt());
+        $this->assertSame($punchoutExpiresAt, $result->getPunchoutExpiresAt());
         $this->assertSame(PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION, $result->getGlueAuthenticationRequestContextOrFail()->getRequestApplication());
     }
 
@@ -61,7 +63,7 @@ class PunchoutCompanyUserOauthRequestExpanderPluginTest extends Unit
     public function testGivenOtherGrantTypeWithPunchoutMarkerWhenExpandingThenRequestIsNotChanged(): void
     {
         // Arrange
-        $oauthRequestTransfer = $this->createOauthRequestTransfer(static::GRANT_TYPE_PASSWORD, $this->createPunchoutClaims());
+        $oauthRequestTransfer = $this->createOauthRequestTransfer(static::GRANT_TYPE_PASSWORD, $this->createPunchoutClaims($this->formatPunchoutExpiresAt()));
         $expectedOauthRequestData = $oauthRequestTransfer->toArray();
 
         // Act
@@ -84,11 +86,16 @@ class PunchoutCompanyUserOauthRequestExpanderPluginTest extends Unit
     /**
      * @return array<string, mixed>
      */
-    protected function createPunchoutClaims(): array
+    protected function createPunchoutClaims(string $punchoutExpiresAt): array
     {
         return [
             static::CLAIM_KEY_ID_CUSTOMER => static::ID_CUSTOMER,
-            PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT => static::PUNCHOUT_EXPIRES_AT,
+            PunchoutGatewayConfig::OAUTH_USER_IDENTIFIER_KEY_PUNCHOUT_EXPIRES_AT => $punchoutExpiresAt,
         ];
+    }
+
+    protected function formatPunchoutExpiresAt(): string
+    {
+        return (new DateTimeImmutable(static::PUNCHOUT_EXPIRES_AT_REMAINING))->format(DATE_ATOM);
     }
 }
