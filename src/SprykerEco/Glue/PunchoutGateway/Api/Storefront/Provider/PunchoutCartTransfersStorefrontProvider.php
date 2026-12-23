@@ -12,10 +12,12 @@ namespace SprykerEco\Glue\PunchoutGateway\Api\Storefront\Provider;
 use Generated\Api\Storefront\PunchoutCartTransfersStorefrontResource;
 use Generated\Shared\Transfer\PunchoutFormDataTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
+use Spryker\ApiPlatform\Exception\GlueApiException;
 use Spryker\ApiPlatform\State\Provider\AbstractStorefrontProvider;
 use Spryker\Client\CartsRestApi\CartsRestApiClientInterface;
-use SprykerEco\Glue\PunchoutGateway\Api\Storefront\Exception\PunchoutGatewayExceptionFactory;
+use SprykerEco\Glue\PunchoutGateway\PunchoutGatewayConfig;
 use SprykerEco\Service\PunchoutGateway\PunchoutGatewayServiceInterface;
+use Symfony\Component\HttpFoundation\Response;
 
 class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
 {
@@ -24,7 +26,6 @@ class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
     public function __construct(
         protected CartsRestApiClientInterface $cartsRestApiClient,
         protected PunchoutGatewayServiceInterface $punchoutGatewayService,
-        protected PunchoutGatewayExceptionFactory $exceptionFactory,
     ) {
     }
 
@@ -37,13 +38,21 @@ class PunchoutCartTransfersStorefrontProvider extends AbstractStorefrontProvider
         $quoteTransfer = $this->findCustomerQuote($cartId);
 
         if ($quoteTransfer === null) {
-            throw $this->exceptionFactory->createPunchoutCartNotFoundException();
+            throw new GlueApiException(
+                Response::HTTP_NOT_FOUND,
+                PunchoutGatewayConfig::RESPONSE_CODE_PUNCHOUT_CART_NOT_FOUND,
+                PunchoutGatewayConfig::RESPONSE_DETAIL_PUNCHOUT_CART_NOT_FOUND,
+            );
         }
 
         $punchoutFormDataTransfer = $this->punchoutGatewayService->buildPunchoutFormData($quoteTransfer);
 
         if ($punchoutFormDataTransfer === null) {
-            throw $this->exceptionFactory->createPunchoutCartNotTransferableException();
+            throw new GlueApiException(
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                PunchoutGatewayConfig::RESPONSE_CODE_PUNCHOUT_CART_NOT_TRANSFERABLE,
+                PunchoutGatewayConfig::RESPONSE_DETAIL_PUNCHOUT_CART_NOT_TRANSFERABLE,
+            );
         }
 
         return $this->mapPunchoutFormDataTransferToResource($cartId, $punchoutFormDataTransfer);

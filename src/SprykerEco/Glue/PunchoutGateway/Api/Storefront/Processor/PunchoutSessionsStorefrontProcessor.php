@@ -14,18 +14,19 @@ use Generated\Shared\Transfer\GlueAuthenticationRequestContextTransfer;
 use Generated\Shared\Transfer\OauthRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartRequestTransfer;
 use Generated\Shared\Transfer\PunchoutSessionStartResponseTransfer;
+use Spryker\ApiPlatform\Exception\GlueApiException;
 use Spryker\ApiPlatform\State\Processor\AbstractStorefrontProcessor;
 use Spryker\Client\Oauth\OauthClientInterface;
 use SprykerEco\Client\PunchoutGateway\PunchoutGatewayClientInterface;
-use SprykerEco\Glue\PunchoutGateway\Api\Storefront\Exception\PunchoutGatewayExceptionFactory;
-use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Glue\PunchoutGateway\PunchoutGatewayConfig;
+use SprykerEco\Shared\PunchoutGateway\PunchoutGatewayConfig as SharedPunchoutGatewayConfig;
+use Symfony\Component\HttpFoundation\Response;
 
 class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
 {
     public function __construct(
         protected PunchoutGatewayClientInterface $punchoutGatewayClient,
         protected OauthClientInterface $oauthClient,
-        protected PunchoutGatewayExceptionFactory $exceptionFactory,
     ) {
     }
 
@@ -47,7 +48,7 @@ class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
         );
 
         if (!$punchoutSessionStartResponseTransfer->getIsSuccess()) {
-            throw $this->exceptionFactory->createPunchoutSessionTokenInvalidException();
+            throw $this->createPunchoutSessionTokenInvalidException();
         }
 
         $oauthResponseTransfer = $this->oauthClient->processAccessTokenRequest(
@@ -55,7 +56,7 @@ class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
         );
 
         if (!$oauthResponseTransfer->getIsValid()) {
-            throw $this->exceptionFactory->createPunchoutSessionTokenInvalidException();
+            throw $this->createPunchoutSessionTokenInvalidException();
         }
 
         $punchoutSessionsStorefrontResource->accessToken = $oauthResponseTransfer->getAccessToken();
@@ -68,11 +69,11 @@ class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
     protected function createOauthRequestTransfer(string $sessionToken): OauthRequestTransfer
     {
         return (new OauthRequestTransfer())
-            ->setGrantType(PunchoutGatewayConfig::GRANT_TYPE_PUNCHOUT_SESSION)
+            ->setGrantType(SharedPunchoutGatewayConfig::GRANT_TYPE_PUNCHOUT_SESSION)
             ->setPunchoutSessionToken($sessionToken)
             ->setGlueAuthenticationRequestContext(
                 (new GlueAuthenticationRequestContextTransfer())
-                    ->setRequestApplication(PunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION),
+                    ->setRequestApplication(SharedPunchoutGatewayConfig::GLUE_STOREFRONT_API_APPLICATION),
             );
     }
 
@@ -88,5 +89,14 @@ class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
             ->getProtocolType();
 
         return $punchoutSessionsStorefrontResource;
+    }
+
+    protected function createPunchoutSessionTokenInvalidException(): GlueApiException
+    {
+        return new GlueApiException(
+            Response::HTTP_UNAUTHORIZED,
+            PunchoutGatewayConfig::RESPONSE_CODE_PUNCHOUT_SESSION_TOKEN_INVALID,
+            PunchoutGatewayConfig::RESPONSE_DETAIL_PUNCHOUT_SESSION_TOKEN_INVALID,
+        );
     }
 }
