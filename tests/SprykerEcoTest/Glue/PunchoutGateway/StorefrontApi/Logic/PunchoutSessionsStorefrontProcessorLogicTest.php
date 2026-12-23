@@ -66,6 +66,7 @@ class PunchoutSessionsStorefrontProcessorLogicTest extends StorefrontApiTestCase
         $resource = $this->processSessionToken();
 
         // Assert
+        $this->assertSame(GluePunchoutGatewayConfig::RESOURCE_PUNCHOUT_SESSIONS, $resource->punchoutSessionId);
         $this->assertSame(static::ACCESS_TOKEN, $resource->accessToken);
         $this->assertSame(static::TOKEN_TYPE, $resource->tokenType);
         $this->assertSame(static::EXPIRES_IN, $resource->expiresIn);

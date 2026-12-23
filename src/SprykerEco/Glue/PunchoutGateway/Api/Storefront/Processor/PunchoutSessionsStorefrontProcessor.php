@@ -59,6 +59,7 @@ class PunchoutSessionsStorefrontProcessor extends AbstractStorefrontProcessor
             throw $this->createPunchoutSessionTokenInvalidException();
         }
 
+        $punchoutSessionsStorefrontResource->punchoutSessionId = PunchoutGatewayConfig::RESOURCE_PUNCHOUT_SESSIONS;
         $punchoutSessionsStorefrontResource->accessToken = $oauthResponseTransfer->getAccessToken();
         $punchoutSessionsStorefrontResource->tokenType = $oauthResponseTransfer->getTokenType();
         $punchoutSessionsStorefrontResource->expiresIn = $oauthResponseTransfer->getExpiresIn();

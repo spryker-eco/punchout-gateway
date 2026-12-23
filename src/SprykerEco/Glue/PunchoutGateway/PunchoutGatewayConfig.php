@@ -13,6 +13,8 @@ use Spryker\Glue\Kernel\AbstractBundleConfig;
 
 class PunchoutGatewayConfig extends AbstractBundleConfig
 {
+    public const string RESOURCE_PUNCHOUT_SESSIONS = 'punchout-sessions';
+
     public const string RESPONSE_CODE_PUNCHOUT_SESSION_TOKEN_INVALID = '4801';
 
     public const string RESPONSE_DETAIL_PUNCHOUT_SESSION_TOKEN_INVALID = 'The PunchOut session token is not valid.';
